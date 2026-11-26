@@ -63,7 +63,6 @@ func die() -> void:
 	
 	#Disable everything on the dead character.
 	$CollisionShape2D.set_deferred("disabled", true)
-	$DetectionArea2D/CollisionShape2D.set_deferred("disabled", true)
 	
 func play_hurt_animation() -> void:
 	sprite_animation.play("hurt")

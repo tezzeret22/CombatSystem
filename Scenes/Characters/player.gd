@@ -7,7 +7,8 @@ func _physics_process(delta: float) -> void:
 	if in_combat:
 		move_and_slide()
 		return
-		
+	
+	move()
 	move_and_slide()
 
 func move() -> void:
@@ -15,3 +16,9 @@ func move() -> void:
 	print(direction)
 	velocity = direction * walk_speed
 	
+	
+func die() -> void:
+	is_dead = true
+	$AnimationPlayer.play("die")
+	await $AnimationPlayer.animation_finished
+	print("YOU DIED")
