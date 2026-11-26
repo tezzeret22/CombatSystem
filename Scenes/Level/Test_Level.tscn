@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://3px72fq8fkpf"]
+
+[ext_resource type="PackedScene" uid="uid://ua0k2beoywii" path="res://Scenes/Characters/player.tscn" id="1_srh8l"]
+[ext_resource type="PackedScene" uid="uid://fqwd51g5erb0" path="res://Scenes/Characters/dummy.tscn" id="2_rybjv"]
+
+[node name="Node2D" type="Node2D" unique_id=1342290781]
+
+[node name="Player" parent="." unique_id=1716567330 node_paths=PackedStringArray("test_target") instance=ExtResource("1_srh8l")]
+position = Vector2(225, 141)
+test_target = NodePath("../Dummy")
+
+[node name="Dummy" parent="." unique_id=1213433296 instance=ExtResource("2_rybjv")]
+position = Vector2(353, 134)

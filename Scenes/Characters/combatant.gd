@@ -42,11 +42,11 @@ func take_damage(damage: int) -> void:
 	print("You took ", damage, "damage")
 	print("Your HP is ", current_hp)
 	
+	play_hurt_animation()
+	
 	if current_hp <= 0:
 		die()
 		return
-		
-	play_hurt_animation()
 
 func heal(heal_amount: int) -> void:
 	if is_dead:
@@ -59,6 +59,10 @@ func heal(heal_amount: int) -> void:
 func die() -> void:
 	is_dead = true
 	velocity = Vector2.ZERO
+	
+	sprite_animation.play("die")
+	await sprite_animation.animation_finished
+	
 	print("You are dead")
 	
 	#Disable everything on the dead character.

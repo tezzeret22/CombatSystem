@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://fqwd51g5erb0"]
+
+[ext_resource type="PackedScene" uid="uid://ua0k2beoywii" path="res://Scenes/Characters/player.tscn" id="1_2qvp0"]
+[ext_resource type="Script" uid="uid://cw1td7ym6rukn" path="res://Scenes/Characters/combatant.gd" id="1_cyumo"]
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="2_nhdnj"]
+
+[node name="Dummy" unique_id=1716567330 instance=ExtResource("1_2qvp0")]
+script = ExtResource("1_cyumo")
+max_hp = 5
+max_fp = 1
+attacks = Array[ExtResource("2_nhdnj")]([])

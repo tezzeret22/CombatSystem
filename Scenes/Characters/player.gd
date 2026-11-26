@@ -1,9 +1,9 @@
 extends Combatant
 
 @export var walk_speed: int = 10
+@export var test_target: CharacterBody2D = null
 
 func _physics_process(delta: float) -> void:
-	
 	if in_combat:
 		move_and_slide()
 		return
@@ -13,7 +13,6 @@ func _physics_process(delta: float) -> void:
 
 func move() -> void:
 	var direction = Input.get_vector("left", "right", "up", "down")
-	print(direction)
 	velocity = direction * walk_speed
 	
 	
