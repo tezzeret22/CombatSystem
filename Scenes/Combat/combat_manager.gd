@@ -56,6 +56,7 @@ func run_combat():
 			await enemy_turn(enemy)
 			if player.is_dead:
 				lose_combat()
+				return
 	
 	
 func player_turn():
@@ -111,7 +112,9 @@ func win_combat() -> void:
 	
 func lose_combat() -> void:
 	print("You Lose!")
-	cleanup_combat()
+	await cleanup_combat()
+	await get_tree().create_timer(0.5).timeout
+	get_tree().reload_current_scene()
 	
 func cleanup_combat() -> void:
 	player.in_combat = false

@@ -21,8 +21,6 @@ func die() -> void:
 	$AnimationPlayer.play("die")
 	await $AnimationPlayer.animation_finished
 	print("YOU DIED")
-	await get_tree().create_timer(0.5).timeout
-	get_tree().reload_current_scene()
 
 #Create an array of enemies that are close enough to the player to be in the combat.
 func get_nearby_enemies() -> Array:

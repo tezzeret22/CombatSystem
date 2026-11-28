@@ -42,7 +42,7 @@ func take_damage(damage: int) -> void:
 	print("You took ", damage, "damage")
 	print("Your HP is ", current_hp)
 	
-	play_hurt_animation()
+	await play_hurt_animation()
 	
 	if current_hp <= 0:
 		await die()
