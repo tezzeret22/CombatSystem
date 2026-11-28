@@ -19,4 +19,4 @@ enum TargetingType {SINGLE, ALL, SELF}
 func execute(user, targets: Array) -> void:
 	await user.play_attack_animation(animation_name)
 	for target in targets:
-		target.take_damage(user.current_strength * power)
+		await target.take_damage(user.current_strength * power)

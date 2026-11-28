@@ -54,6 +54,8 @@ func run_combat():
 		
 		for enemy in enemies:
 			await enemy_turn(enemy)
+			if player.is_dead:
+				lose_combat()
 	
 	
 func player_turn():
@@ -76,6 +78,9 @@ func player_turn():
 	
 	
 func enemy_turn(enemy):
+	if enemy.is_dead:
+		return
+	
 	var action_selected: Attack = enemy.attacks[0]
 	var action_target = [player] 
 	await action_selected.execute(enemy, action_target)
@@ -102,6 +107,10 @@ func all_enemies_dead() -> bool:
 func win_combat() -> void:
 	print("You won!")
 	# Rewards, XP, etc. later.
+	cleanup_combat()
+	
+func lose_combat() -> void:
+	print("You Lose!")
 	cleanup_combat()
 	
 func cleanup_combat() -> void:

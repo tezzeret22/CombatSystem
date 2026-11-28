@@ -45,7 +45,7 @@ func take_damage(damage: int) -> void:
 	play_hurt_animation()
 	
 	if current_hp <= 0:
-		die()
+		await die()
 		return
 
 func heal(heal_amount: int) -> void:

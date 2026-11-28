@@ -39,6 +39,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		
 func start_action_select_phase():
 	in_action_select_phase = true
+	var action_buttons: Array = %ActionList.get_children()
+	for button in action_buttons:
+		button.disabled = false
+		button.focus_mode = Control.FOCUS_ALL
+	
 	%Action1Button.grab_focus()
 	
 func end_action_select_phase():
