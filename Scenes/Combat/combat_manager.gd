@@ -1,0 +1,116 @@
+extends Node
+
+#==========================================
+#Combat Manager (autoload)
+#This sets the flow of combat. Changes the state of various individuals.
+#Handles the win and lose conditions
+#==========================================
+
+#Combat State Variabls
+var in_combat: bool = false
+var combat_ui = null #The UI will register itself on load
+
+#Entinties in combat
+var player: CharacterBody2D = null
+var enemies: Array = []
+var selected_target_index: int = 0
+
+
+#Functionto run when player collides with an enemy, that sets up all things that combat needs
+func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBody2D) -> void:
+	#Only run once in case the signal gets sent again
+	if in_combat:
+		return
+		
+	player = current_player
+	enemies = player.get_nearby_enemies()
+	print(enemies)
+	
+	#Set the state to combat for all entities
+	in_combat = true
+	player.in_combat = true
+	for enemy in enemies:
+		enemy.in_combat = true
+	
+	#Send the enemies array to the combat UI for selection purposes
+	combat_ui.enemies = enemies
+	combat_ui.player = player
+	combat_ui.visible = true
+	
+	combat_ui.setup_combat_ui()
+	
+	await move_combatants_apart (enemy_contacted)
+	run_combat()
+
+#This is the main state flow of combate, it switches whos turn it is and calls the proper functions.
+func run_combat():
+	while in_combat:
+		await player_turn()
+		
+		#Win Condition Check
+		if all_enemies_dead():
+			win_combat()
+			return
+		
+		for enemy in enemies:
+			await enemy_turn(enemy)
+	
+	
+func player_turn():
+	print("Player's Turn")
+	combat_ui.start_action_select_phase()
+	
+	#Wait for the signal from the battle_ui to continue
+	var player_action = await combat_ui.action_selected
+	
+	print("Action Chose: ", player_action)
+	
+	combat_ui.end_action_select_phase()
+	combat_ui.start_target_select_phase()
+	
+	var action_target: Array = [await combat_ui.enemy_selected]
+	
+	combat_ui.end_target_select_phase()
+	
+	await player_action.execute(player, action_target)
+	
+	
+func enemy_turn(enemy):
+	var action_selected: Attack = enemy.attacks[0]
+	var action_target = [player] 
+	await action_selected.execute(enemy, action_target)
+
+#Move the player and the enemy it contacted apart.
+#This will change in the future
+func move_combatants_apart(enemy_contacted) -> void:
+	for enemy in enemies:
+		enemy.velocity = Vector2.ZERO
+		
+	var seperation: Vector2 = player.global_position.direction_to(enemy_contacted.global_position)
+	player.velocity = seperation * -20
+	enemy_contacted.velocity = seperation * 20
+	await get_tree().create_timer(0.8).timeout
+	player.velocity = Vector2.ZERO
+	enemy_contacted.velocity = Vector2.ZERO
+	
+func all_enemies_dead() -> bool:
+	for enemy in enemies:
+		if not enemy.is_dead:
+			return false
+	return true
+
+func win_combat() -> void:
+	print("You won!")
+	# Rewards, XP, etc. later.
+	cleanup_combat()
+	
+func cleanup_combat() -> void:
+	player.in_combat = false
+	player = null
+
+	for enemy in enemies:
+		enemy.in_combat = false
+	enemies = []
+
+	combat_ui.visible = false
+	in_combat = false

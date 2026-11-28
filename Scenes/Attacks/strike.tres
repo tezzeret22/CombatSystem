@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_6muoc")
-name = "strike"
+name = "Strike"
 animation_name = "strike"
 metadata/_custom_type_script = "uid://cxywhynib1cq0"

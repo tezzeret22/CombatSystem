@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://ua0k2beoywii"]
+
+[ext_resource type="Script" uid="uid://golvvj15gul4" path="res://Scenes/Characters/player.gd" id="1_3etf2"]
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="2_al8ar"]
+[ext_resource type="Resource" uid="uid://bf7bvdv88qks0" path="res://Scenes/Attacks/strike.tres" id="3_gy20a"]
+[ext_resource type="AnimationLibrary" uid="uid://cwoll05rkj835" path="res://Animations/Character_animations.res" id="4_gy20a"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8uv83"]
+size = Vector2(40, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0d6nw"]
+size = Vector2(50, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2gy78"]
+size = Vector2(500, 400)
+
+[node name="Player" type="CharacterBody2D" unique_id=1716567330]
+motion_mode = 1
+script = ExtResource("1_3etf2")
+walk_speed = 300
+max_hp = 10
+max_fp = 5
+attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a")])
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1754139030]
+offset_left = -20.0
+offset_top = -19.0
+offset_right = 20.0
+offset_bottom = 21.0
+offset_transform_enabled = true
+color = Color(0.39215687, 1, 0.3647059, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1178123200]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_8uv83")
+debug_color = Color(0.25419056, 0.56101906, 0.8022635, 0.41960785)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1717570050]
+libraries/ = ExtResource("4_gy20a")
+
+[node name="DetectionArea2D" type="Area2D" parent="." unique_id=1174494018]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea2D" unique_id=1726136062]
+position = Vector2(0, 1)
+shape = SubResource("RectangleShape2D_0d6nw")
+
+[node name="EnemyDetectionArea2D" type="Area2D" parent="." unique_id=271747820]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyDetectionArea2D" unique_id=593149454]
+shape = SubResource("RectangleShape2D_2gy78")
+debug_color = Color(0.28975675, 0.5590062, 0.78488195, 0.41960785)

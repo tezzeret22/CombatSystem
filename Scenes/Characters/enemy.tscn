@@ -1,0 +1,156 @@
+[gd_scene format=3 uid="uid://cgedwwn1ny1yr"]
+
+[ext_resource type="Script" uid="uid://cw1td7ym6rukn" path="res://Scenes/Characters/combatant.gd" id="1_lsx3x"]
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="2_ixshx"]
+[ext_resource type="Resource" uid="uid://bf7bvdv88qks0" path="res://Scenes/Attacks/strike.tres" id="3_4453e"]
+
+[sub_resource type="Animation" id="Animation_lsx3x"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Polygon2D:color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 0.2, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Polygon2D:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Polygon2D:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_b1c4r"]
+resource_name = "die"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D:position")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.5),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, -30), Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Polygon2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.2, 0.2)]
+}
+
+[sub_resource type="Animation" id="Animation_ixshx"]
+resource_name = "hurt"
+length = 0.19999999999999998
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.099999994, 0.19999999),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [Color(1, 0.2, 1, 1), Color(1, 0.9843137, 1, 1), Color(1, 0.2, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_4453e"]
+resource_name = "strike"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.2831855]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8cp46"]
+_data = {
+&"RESET": SubResource("Animation_lsx3x"),
+&"die": SubResource("Animation_b1c4r"),
+&"hurt": SubResource("Animation_ixshx"),
+&"strike": SubResource("Animation_4453e")
+}
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8uv83"]
+size = Vector2(92, 80)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8uv83"]
+radius = 35.44009
+
+[node name="Enemy" type="CharacterBody2D" unique_id=713551135 groups=["enemy"]]
+scale = Vector2(0.5, 0.5)
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_lsx3x")
+attacks = Array[ExtResource("2_ixshx")]([ExtResource("3_4453e")])
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1572073841]
+color = Color(1, 0.2, 1, 1)
+polygon = PackedVector2Array(-40.000015, 23.999996, -7.6293945e-06, -40.000004, 39.999985, 24)
+uv = PackedVector2Array(-158.39998, 76.4, -28.799988, -66.799995, 91.20001, 83.6)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1110129645]
+libraries/ = SubResource("AnimationLibrary_8cp46")
+
+[node name="DetectionArea2D" type="Area2D" parent="." unique_id=725901189]
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea2D" unique_id=639739471]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_8uv83")
+debug_color = Color(0.9214606, 0.22019768, 0.44475198, 0.41960785)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1875347626]
+shape = SubResource("CircleShape2D_8uv83")

@@ -1,13 +1,18 @@
 [gd_scene format=3 uid="uid://3px72fq8fkpf"]
 
 [ext_resource type="PackedScene" uid="uid://ua0k2beoywii" path="res://Scenes/Characters/player.tscn" id="1_srh8l"]
-[ext_resource type="PackedScene" uid="uid://fqwd51g5erb0" path="res://Scenes/Characters/dummy.tscn" id="2_rybjv"]
+[ext_resource type="PackedScene" uid="uid://cgedwwn1ny1yr" path="res://Scenes/Characters/enemy.tscn" id="2_rybjv"]
+[ext_resource type="PackedScene" uid="uid://bfc10ej6q7d05" path="res://Scenes/Combat/combat_ui.tscn" id="3_yoxeg"]
 
 [node name="Node2D" type="Node2D" unique_id=1342290781]
 
-[node name="Player" parent="." unique_id=1716567330 node_paths=PackedStringArray("test_target") instance=ExtResource("1_srh8l")]
-position = Vector2(225, 141)
-test_target = NodePath("../Dummy")
+[node name="Player" parent="." unique_id=1716567330 instance=ExtResource("1_srh8l")]
+position = Vector2(371, 214)
 
-[node name="Dummy" parent="." unique_id=1213433296 instance=ExtResource("2_rybjv")]
-position = Vector2(353, 134)
+[node name="Enemy" parent="." unique_id=713551135 instance=ExtResource("2_rybjv")]
+position = Vector2(509, 157)
+
+[node name="BattleUI" parent="." unique_id=806985171 instance=ExtResource("3_yoxeg")]
+
+[node name="Enemy2" parent="." unique_id=1665862577 instance=ExtResource("2_rybjv")]
+position = Vector2(503, 305)

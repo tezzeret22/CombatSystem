@@ -21,3 +21,19 @@ func die() -> void:
 	$AnimationPlayer.play("die")
 	await $AnimationPlayer.animation_finished
 	print("YOU DIED")
+
+#Create an array of enemies that are close enough to the player to be in the combat.
+func get_nearby_enemies() -> Array:
+	var nearby_bodies: Array = $EnemyDetectionArea2D.get_overlapping_bodies()
+	var nearby_enemies: Array = []
+	
+	for body in nearby_bodies:
+		if body.is_in_group("enemy"):
+			nearby_enemies.append(body)
+
+	return nearby_enemies
+
+
+func _on_detection_area_2d_body_entered(body: Node2D) -> void:
+	if body.is_in_group("enemy"):
+		CombatManager.start_combat(self, body)
