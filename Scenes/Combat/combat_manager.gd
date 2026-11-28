@@ -126,3 +126,5 @@ func cleanup_combat() -> void:
 
 	combat_ui.visible = false
 	in_combat = false
+	
+	combat_ui.cleanup_combat_ui()

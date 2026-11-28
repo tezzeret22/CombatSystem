@@ -11,13 +11,3 @@ offset_left = 63.0
 offset_top = 395.0
 offset_right = 347.0
 offset_bottom = 636.0
-
-[node name="Action1Button" type="Button" parent="ActionList" unique_id=999350281]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Action1"
-
-[node name="Action2Button" type="Button" parent="ActionList" unique_id=1134446142]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Action2"

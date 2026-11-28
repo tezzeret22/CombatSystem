@@ -13,6 +13,8 @@ var player: CharacterBody2D = null
 signal action_selected(action: Attack)
 signal enemy_selected(enemy: Combatant)
 
+const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
+
 func _ready() -> void:
 	print("combat is geting ready")
 	self.visible = false
@@ -23,15 +25,13 @@ func _ready() -> void:
 #Populate all the buttons and labels with the proper attacks.
 func setup_combat_ui():
 	#Set each action button to bind to the specific attack they are portraying. Replace this with a for loop.
-	
-	var action_buttons: Array = %ActionList.get_children()
-	var index: int = 0
-	for button in action_buttons:
+	for attack in player.attacks:
+		var button: Button = ACTION_BUTTON.instantiate()
 		button.disabled = false
 		button.focus_mode = Control.FOCUS_ALL
-		button.pressed.connect(_on_action_button_pressed.bind(player.attacks[index]))
-		button.text = player.attacks[index].name
-		index += 1
+		button.pressed.connect(_on_action_button_pressed.bind(attack))
+		button.text = attack.name
+		%ActionList.add_child(button)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if in_target_select_phase:
@@ -44,7 +44,7 @@ func start_action_select_phase():
 		button.disabled = false
 		button.focus_mode = Control.FOCUS_ALL
 	
-	%Action1Button.grab_focus()
+	%ActionList.get_child(0).grab_focus()
 	
 func end_action_select_phase():
 	in_action_select_phase = false
@@ -96,6 +96,12 @@ func target_select(event):
 	elif event.is_action_pressed("action"):
 		enemies[selected_enemy].modulate = Color.WHITE
 		enemy_selected.emit(enemies[selected_enemy])
+
+func cleanup_combat_ui():
+	selected_enemy = 0
+	for button in %ActionList.get_children():
+		%ActionList.remove_child(button)
+		button.queue_free()
 	
 func _on_action_button_pressed(action) -> void:
 	action_selected.emit(action)

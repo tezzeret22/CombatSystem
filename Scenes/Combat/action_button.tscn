@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c1g2x58gtj7tm"]
+
+[node name="ActionButton" type="Button" unique_id=1004435928]
+offset_right = 8.0
+offset_bottom = 8.0
+text = "Action"
