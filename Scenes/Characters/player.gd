@@ -15,6 +15,10 @@ func move() -> void:
 	var direction = Input.get_vector("left", "right", "up", "down")
 	velocity = direction * walk_speed
 	
+	if abs(velocity.x) > 0 or abs(velocity.y) > 0:
+		$AnimationPlayer.play("RESET")
+	else:
+		$AnimationPlayer.play("idle")
 	
 func die() -> void:
 	is_dead = true

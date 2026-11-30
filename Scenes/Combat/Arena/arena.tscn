@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://bk8i82b4h4ddo"]
+
+[ext_resource type="Script" uid="uid://dxyep6gbhfdtt" path="res://Scenes/Combat/Arena/arena.gd" id="1_fbacu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8uv83"]
+size = Vector2(720, 19)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2gy78"]
+size = Vector2(20, 522)
+
+[node name="Arena" type="Node2D" unique_id=1683535599]
+script = ExtResource("1_fbacu")
+metadata/_edit_vertical_guides_ = [701.0]
+
+[node name="WallNorth" type="StaticBody2D" parent="." unique_id=1099428632]
+position = Vector2(-359, -261)
+collision_layer = 4
+collision_mask = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallNorth" unique_id=1296672352]
+position = Vector2(359.5, 9.5)
+shape = SubResource("RectangleShape2D_8uv83")
+
+[node name="ColorRect" type="ColorRect" parent="WallNorth" unique_id=1586808238]
+offset_right = 720.0
+offset_bottom = 19.0
+color = Color(0.6117647, 0.015686275, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="WallSouth" type="StaticBody2D" parent="." unique_id=267579051]
+position = Vector2(-359, 242)
+collision_layer = 4
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallSouth" unique_id=1554745958]
+position = Vector2(360, 9.5)
+shape = SubResource("RectangleShape2D_8uv83")
+
+[node name="ColorRect" type="ColorRect" parent="WallSouth" unique_id=1221819539]
+offset_right = 720.0
+offset_bottom = 19.0
+color = Color(0.6117647, 0.015686275, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="WallWest" type="StaticBody2D" parent="." unique_id=1517904513]
+position = Vector2(-359, -261)
+collision_layer = 4
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallWest" unique_id=1753986211]
+position = Vector2(10, 261)
+shape = SubResource("RectangleShape2D_2gy78")
+
+[node name="ColorRect" type="ColorRect" parent="WallWest" unique_id=2038566777]
+offset_right = 20.0
+offset_bottom = 522.0
+color = Color(0.6117647, 0.015686275, 0, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="WallEast" type="StaticBody2D" parent="." unique_id=289145961]
+position = Vector2(342, -261)
+collision_layer = 4
+collision_mask = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallEast" unique_id=1849002587]
+position = Vector2(9, 261)
+shape = SubResource("RectangleShape2D_2gy78")
+
+[node name="ColorRect" type="ColorRect" parent="WallEast" unique_id=1718725968]
+offset_left = -1.0
+offset_right = 19.0
+offset_bottom = 522.0
+color = Color(0.6117647, 0.015686275, 0, 1)
+metadata/_edit_use_anchors_ = true

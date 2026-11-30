@@ -15,6 +15,10 @@ var player: CharacterBody2D = null
 var enemies: Array = []
 var selected_target_index: int = 0
 
+#Packed Scenes
+const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
+var current_arena: Node2D = null
+
 
 #Functionto run when player collides with an enemy, that sets up all things that combat needs
 func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBody2D) -> void:
@@ -24,7 +28,11 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 		
 	player = current_player
 	enemies = player.get_nearby_enemies()
-	print(enemies)
+	
+	var combatants: Array = [player] + enemies
+	current_arena = ARENA_SCENE.instantiate()
+	get_tree().current_scene.add_child(current_arena)
+	current_arena.position_arena(combatants)
 	
 	#Set the state to combat for all entities
 	in_combat = true
@@ -49,13 +57,13 @@ func run_combat():
 		
 		#Win Condition Check
 		if all_enemies_dead():
-			win_combat()
+			await win_combat()
 			return
 		
 		for enemy in enemies:
 			await enemy_turn(enemy)
 			if player.is_dead:
-				lose_combat()
+				await lose_combat()
 				return
 	
 	
@@ -68,8 +76,8 @@ func player_turn():
 	
 	print("Action Chose: ", player_action)
 	
-	combat_ui.end_action_select_phase()
-	combat_ui.start_target_select_phase()
+	await combat_ui.end_action_select_phase()
+	await combat_ui.start_target_select_phase()
 	
 	var action_target: Array = [await combat_ui.enemy_selected]
 	
@@ -119,7 +127,10 @@ func lose_combat() -> void:
 func cleanup_combat() -> void:
 	player.in_combat = false
 	player = null
-
+	
+	current_arena.queue_free()
+	current_arena = null
+	
 	for enemy in enemies:
 		enemy.in_combat = false
 	enemies = []

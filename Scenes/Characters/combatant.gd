@@ -27,9 +27,10 @@ func _ready() -> void:
 	current_hp = max_hp
 	current_fp = max_fp
 	current_strength = max_strength
+
 	
-	print("is dead: ", is_dead)
-	print("in combat: ", in_combat)
+	$AnimationPlayer.animation_finished.connect(_on_animation_finished)
+	$AnimationPlayer.play("idle")
 
 
 func take_damage(damage: int) -> void:
@@ -39,7 +40,7 @@ func take_damage(damage: int) -> void:
 	current_hp -= damage
 	current_hp = clamp(current_hp, 0, max_hp)
 	
-	print("You took ", damage, "damage")
+	print("You took ", damage, " damage")
 	print("Your HP is ", current_hp)
 	
 	await play_hurt_animation()
@@ -76,3 +77,11 @@ func play_attack_animation(animation_name: String) -> void:
 	sprite_animation.play(animation_name)
 	await sprite_animation.animation_finished
 	
+	
+func _on_animation_finished(anim_name: StringName) -> void:
+	print("Animation Finished")
+	if is_dead:
+		print("is dead 1")
+		return
+		
+	$AnimationPlayer.play("idle")

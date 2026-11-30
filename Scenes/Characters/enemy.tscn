@@ -99,6 +99,23 @@ tracks/0/keys = {
 "values": [Color(1, 0.2, 1, 1), Color(1, 0.9843137, 1, 1), Color(1, 0.2, 1, 1)]
 }
 
+[sub_resource type="Animation" id="Animation_8cp46"]
+resource_name = "idle"
+length = 2.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1, 1.5, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.34906584, 0.0, -0.34906584, 0.0]
+}
+
 [sub_resource type="Animation" id="Animation_4453e"]
 resource_name = "strike"
 length = 0.5
@@ -120,6 +137,7 @@ _data = {
 &"RESET": SubResource("Animation_lsx3x"),
 &"die": SubResource("Animation_b1c4r"),
 &"hurt": SubResource("Animation_ixshx"),
+&"idle": SubResource("Animation_8cp46"),
 &"strike": SubResource("Animation_4453e")
 }
 
@@ -134,6 +152,7 @@ scale = Vector2(0.5, 0.5)
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_lsx3x")
+max_hp = 3
 attacks = Array[ExtResource("2_ixshx")]([ExtResource("3_4453e")])
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1572073841]
@@ -143,6 +162,7 @@ uv = PackedVector2Array(-158.39998, 76.4, -28.799988, -66.799995, 91.20001, 83.6
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1110129645]
 libraries/ = SubResource("AnimationLibrary_8cp46")
+autoplay = &"idle"
 
 [node name="DetectionArea2D" type="Area2D" parent="." unique_id=725901189]
 collision_layer = 2
