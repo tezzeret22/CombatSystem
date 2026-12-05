@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://conw5ajn04lse"]
+
+[ext_resource type="Texture2D" uid="uid://ct6sl8i6hbqur" path="res://Art/QTE/QTE_Bar.png" id="1_4c314"]
+[ext_resource type="Script" uid="uid://cjrw7ywtpe6j0" path="res://Scenes/QTE/qte.gd" id="1_d35lb"]
+[ext_resource type="Texture2D" uid="uid://b27tknfqb74o7" path="res://Art/QTE/Arrow.png" id="2_d35lb"]
+[ext_resource type="Texture2D" uid="uid://bw4k0ftyviqhk" path="res://Art/QTE/QTE_Bar_Green.png" id="4_4jg0e"]
+
+[sub_resource type="Animation" id="Animation_4jg0e"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ArrowSprite:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-144, -42)]
+}
+
+[sub_resource type="Animation" id="Animation_u7aj4"]
+resource_name = "move_arrow"
+length = 2.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("ArrowSprite:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(-144, -42), Vector2(144, -42)]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0.73333335, 1.3333334),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_qte_window"
+}, {
+"args": [],
+"method": &"cloase_qte_window"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_we7da"]
+_data = {
+&"RESET": SubResource("Animation_4jg0e"),
+&"move_arrow": SubResource("Animation_u7aj4")
+}
+
+[node name="AttackQte" type="Node2D" unique_id=570964640]
+script = ExtResource("1_d35lb")
+edge_padding = 50
+
+[node name="BarSprite" type="Sprite2D" parent="." unique_id=1390855487]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_4c314")
+
+[node name="GreenBarSprite" type="Sprite2D" parent="." unique_id=2012315095]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("4_4jg0e")
+
+[node name="ArrowSprite" type="Sprite2D" parent="." unique_id=1468858683]
+position = Vector2(-144, -42)
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_d35lb")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=170924193]
+libraries/ = SubResource("AnimationLibrary_we7da")
+
+[connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]
