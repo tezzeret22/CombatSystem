@@ -3,9 +3,12 @@ extends Node2D
 var success_area_start: float = 0
 var success_area_end: float = 0
 var action_pressed: bool = false
+
+var outcome: int = 0
+
 @export var edge_padding: int = 0
 
-signal qte_outcome(outcome:bool)
+signal qte_outcome(outcome:int)
 
 func _ready() -> void:
 	action_pressed = false
@@ -25,12 +28,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		print("QTE Failed")
 		action_pressed = true
 		$AnimationPlayer.pause()
-		qte_outcome.emit(false)
+		qte_outcome.emit(outcome)
 		return
 	
 	if event.is_action_pressed("action") and arrow_in_success_area:
 		print("QTE Passed")
-		qte_outcome.emit(true)
+		outcome += 1
+		qte_outcome.emit(outcome)
 		action_pressed = true
 		$AnimationPlayer.pause()
 
@@ -52,4 +56,4 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 	if action_pressed:
 		return
 	action_pressed = true
-	qte_outcome.emit(false)
+	qte_outcome.emit(outcome)

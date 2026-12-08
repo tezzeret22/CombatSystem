@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Attack" format=3 uid="uid://bf7bvdv88qks0"]
 
 [ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="1_6muoc"]
-[ext_resource type="PackedScene" uid="uid://conw5ajn04lse" path="res://Scenes/QTE/qte.tscn" id="1_itkov"]
+[ext_resource type="PackedScene" uid="uid://conw5ajn04lse" path="res://Scenes/QTE/strike_qte.tscn" id="1_itkov"]
 
 [resource]
 script = ExtResource("1_6muoc")

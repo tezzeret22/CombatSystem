@@ -152,7 +152,7 @@ scale = Vector2(0.5, 0.5)
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_lsx3x")
-max_hp = 3
+max_hp = 2
 attacks = Array[ExtResource("2_ixshx")]([ExtResource("3_4453e")])
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1572073841]
@@ -165,6 +165,7 @@ libraries/ = SubResource("AnimationLibrary_8cp46")
 autoplay = &"idle"
 
 [node name="DetectionArea2D" type="Area2D" parent="." unique_id=725901189]
+visible = false
 collision_layer = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea2D" unique_id=639739471]
@@ -173,4 +174,5 @@ shape = SubResource("RectangleShape2D_8uv83")
 debug_color = Color(0.9214606, 0.22019768, 0.44475198, 0.41960785)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1875347626]
+visible = false
 shape = SubResource("CircleShape2D_8uv83")

@@ -12,16 +12,7 @@ position = Vector2(371, 214)
 [node name="BattleUI" parent="." unique_id=806985171 instance=ExtResource("3_yoxeg")]
 
 [node name="Enemy5" parent="." unique_id=50420304 instance=ExtResource("2_rybjv")]
-position = Vector2(86, 153)
-
-[node name="Enemy7" parent="." unique_id=1155303868 instance=ExtResource("2_rybjv")]
-position = Vector2(91, 331)
-
-[node name="Enemy8" parent="." unique_id=2085368659 instance=ExtResource("2_rybjv")]
-position = Vector2(368, 132)
+position = Vector2(325, 155)
 
 [node name="Enemy" parent="." unique_id=713551135 instance=ExtResource("2_rybjv")]
-position = Vector2(751, 340)
-
-[node name="Enemy2" parent="." unique_id=465807519 instance=ExtResource("2_rybjv")]
-position = Vector2(811, 438)
+position = Vector2(467, 161)
