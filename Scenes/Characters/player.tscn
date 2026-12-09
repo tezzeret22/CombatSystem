@@ -63,7 +63,7 @@ debug_color = Color(0.28975675, 0.5590062, 0.78488195, 0.41960785)
 position_smoothing_enabled = true
 position_smoothing_speed = 10.0
 
-[node name="QTEMarker" type="Marker2D" parent="." unique_id=444772427]
+[node name="QteMarker" type="Marker2D" parent="." unique_id=444772427]
 position = Vector2(0, -84)
 
 [connection signal="body_entered" from="DetectionArea2D" to="." method="_on_detection_area_2d_body_entered"]

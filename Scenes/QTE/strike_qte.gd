@@ -13,7 +13,6 @@ signal qte_outcome(outcome:int)
 func _ready() -> void:
 	action_pressed = false
 	set_success_area()
-	$AnimationPlayer.play("move_arrow")
 
 func _unhandled_input(event: InputEvent) -> void:
 	
@@ -57,3 +56,7 @@ func _on_animation_player_animation_finished(anim_name: StringName) -> void:
 		return
 	action_pressed = true
 	qte_outcome.emit(outcome)
+	
+func start_qte(current_player ,current_target):
+	global_position = current_player.get_node("QteMarker").global_position
+	$AnimationPlayer.play("move_arrow")

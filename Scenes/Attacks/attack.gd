@@ -23,7 +23,7 @@ func execute(user, targets: Array) -> void:
 	if qte_scene and user.is_in_group("player"):
 		var qte = qte_scene.instantiate()
 		user.add_child(qte)
-		qte.start_qte(targets[0])
+		qte.start_qte(user, targets[0])
 		#qte.position = user.get_node("QTEMarker").position
 		power_multiplier = await qte.qte_outcome
 		qte.queue_free()

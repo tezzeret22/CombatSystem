@@ -63,7 +63,7 @@ func start_crosshair():
 	crosshair_tween.tween_property($Sprite2D, "global_position", end_position, crosshair_tween_time)
 	
 	
-func start_qte(current_target):
+func start_qte(current_player ,current_target):
 	target = current_target
 	start_crosshair()
 
