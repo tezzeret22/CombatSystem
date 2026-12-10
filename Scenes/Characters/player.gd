@@ -2,24 +2,35 @@ extends Combatant
 
 @export var walk_speed: int = 10
 @export var test_target: CharacterBody2D = null
-@export var combat_movement_range: int = 50
+@export var combat_movement_range: int = 25
+
+var turn_start_position: Vector2 = Vector2.ZERO
+var combat_state: bool = false
+var overworld_state: bool = true
+var action_select_phase: bool = false
 
 func _physics_process(delta: float) -> void:
-	if in_combat:
-		move_combat()
-		move_and_slide()
-		return
+	#The character has 2 states, combat state and overworld state.
+	if in_combat: 
+		if action_select_phase:
+			move_combat()
 	
-	move_overworld()
+	elif overworld_state:
+		move_overworld()
+		
 	move_and_slide()
 
 func move_overworld() -> void:
-	var direction = Input.get_vector("left", "right", "up", "down")
+	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	velocity = direction * walk_speed
 	
 func move_combat():
-	var direction = Input.get_vector("left", "right", "up", "down")
+	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var vector_from_start: Vector2 = global_position - turn_start_position
+	
+	global_position = turn_start_position + (vector_from_start).limit_length(combat_movement_range)
 	velocity = direction * walk_speed
+	
 	
 func set_animation():
 	if abs(velocity.x) > 0 or abs(velocity.y) > 0:

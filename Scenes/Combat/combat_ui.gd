@@ -73,7 +73,7 @@ func start_target_select_phase():
 func target_select(event):
 
 	
-	if event.is_action_pressed("right"):
+	if event.is_action_pressed("menu_right"):
 		enemies[selected_enemy].modulate = Color.WHITE
 		selected_enemy = (selected_enemy + 1) % enemies.size()
 		
@@ -83,7 +83,7 @@ func target_select(event):
 	
 		enemies[selected_enemy].modulate = Color.YELLOW
 		
-	elif event.is_action_pressed("left"):
+	elif event.is_action_pressed("menu_left"):
 		enemies[selected_enemy].modulate = Color.WHITE
 		selected_enemy = wrapi(selected_enemy - 1, 0, enemies.size())
 		

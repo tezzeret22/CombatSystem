@@ -20,6 +20,7 @@ collision_mask = 6
 motion_mode = 1
 script = ExtResource("1_3etf2")
 walk_speed = 300
+combat_movement_range = 200
 max_hp = 10
 max_strength = 2
 max_fp = 5

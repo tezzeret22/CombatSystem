@@ -48,6 +48,7 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 	combat_ui.setup_combat_ui()
 	
 	await move_combatants_apart (enemy_contacted)
+	player.turn_start_position = player.global_position
 	run_combat()
 
 #This is the main state flow of combate, it switches whos turn it is and calls the proper functions.
@@ -69,6 +70,8 @@ func run_combat():
 	
 func player_turn():
 	print("Player's Turn")
+	player.turn_start_position = player.global_position
+	player.action_select_phase = true
 	combat_ui.start_action_select_phase()
 	
 	#Wait for the signal from the battle_ui to continue
@@ -76,6 +79,7 @@ func player_turn():
 	
 	print("Action Chose: ", player_action)
 	
+	player.action_select_phase = false
 	await combat_ui.end_action_select_phase()
 	await combat_ui.start_target_select_phase()
 	
