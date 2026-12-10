@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Attack" format=3 uid="uid://bse3llayhto6w"]
+
+[ext_resource type="PackedScene" uid="uid://do7ckvd3v2fyc" path="res://Scenes/QTE/crosshair_qte.tscn" id="1_xrsp5"]
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="2_sju3v"]
+
+[resource]
+script = ExtResource("2_sju3v")
+name = "Ranged Attack"
+animation_name = "strike"
+power = 2.0
+qte_scene = ExtResource("1_xrsp5")
+range_type = 1
+metadata/_custom_type_script = "uid://cxywhynib1cq0"

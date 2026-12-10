@@ -62,7 +62,7 @@ func end_target_select_phase():
 #This function start the target on the last targeted enemy, or the next living enemy
 func start_target_select_phase():
 	in_target_select_phase = true
-	
+	selected_enemy = 0
 	#Skip over the dead enemies
 	while enemies[selected_enemy].is_dead:
 		selected_enemy = (selected_enemy + 1) % enemies.size()	

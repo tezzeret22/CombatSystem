@@ -3,6 +3,8 @@ extends Combatant
 @export var walk_speed: int = 10
 @export var test_target: CharacterBody2D = null
 @export var combat_movement_range: int = 25
+@export var melee_attack_range: int = 25
+@export var ranged_attack_range: int = 200
 
 var turn_start_position: Vector2 = Vector2.ZERO
 var combat_state: bool = false
@@ -55,7 +57,7 @@ func get_nearby_enemies() -> Array:
 
 	return nearby_enemies
 
-
 func _on_detection_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):
 		CombatManager.start_combat(self, body)
+		

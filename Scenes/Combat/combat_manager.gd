@@ -48,7 +48,7 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 	combat_ui.setup_combat_ui()
 	
 	await move_combatants_apart (enemy_contacted)
-	player.turn_start_position = player.global_position
+	#player.turn_start_position = player.global_position
 	run_combat()
 
 #This is the main state flow of combate, it switches whos turn it is and calls the proper functions.
@@ -70,16 +70,29 @@ func run_combat():
 	
 func player_turn():
 	print("Player's Turn")
-	player.turn_start_position = player.global_position
-	player.action_select_phase = true
-	combat_ui.start_action_select_phase()
 	
-	#Wait for the signal from the battle_ui to continue
-	var player_action = await combat_ui.action_selected
+	var valid_targets: bool = false
+	var player_action = null
 	
-	print("Action Chose: ", player_action)
+	while not valid_targets:
 	
-	player.action_select_phase = false
+		player.turn_start_position = player.global_position
+
+		player.action_select_phase = true
+		combat_ui.start_action_select_phase()
+
+		#Wait for the signal from the battle_ui to continue
+		player_action = await combat_ui.action_selected
+
+		print("Action Chose: ", player_action)
+
+		player.action_select_phase = false
+		player.velocity = Vector2.ZERO
+		combat_ui.enemies = await targets_in_range(player_action)
+		
+		if combat_ui.enemies.size() > 0:
+			valid_targets = true
+		
 	await combat_ui.end_action_select_phase()
 	await combat_ui.start_target_select_phase()
 	
@@ -143,3 +156,22 @@ func cleanup_combat() -> void:
 	in_combat = false
 	
 	combat_ui.cleanup_combat_ui()
+	
+func targets_in_range(attack: Attack) -> Array:
+	var enemies_in_range: Array = []
+	var attack_range: float = 0.0
+	match attack.range_type:
+		Attack.RangeType.MELEE:
+			attack_range = player.melee_attack_range
+		Attack.RangeType.RANGED:
+			attack_range = player.ranged_attack_range
+		_:
+			print("range_type not found")
+			
+	for enemy in enemies:
+		if player.global_position.distance_to(enemy.global_position) <= attack_range:
+			enemies_in_range.append(enemy)
+					
+	return enemies_in_range
+					
+					

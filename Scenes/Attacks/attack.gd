@@ -6,15 +6,16 @@ class_name Attack
 #The full data for the attack will be housed in the resource. So it calls the proper functions of the character. 
 #=====================
 
-#SINGLE = player chooses one enemy
-#ALL = Every enemy
+
 enum TargetingType {SINGLE, ALL, SELF}
+enum RangeType {MELEE, RANGED, AREA}
 
 @export var name: String = ""
 @export var animation_name: String = ""
 @export var targeting_type: TargetingType = TargetingType.SINGLE
 @export var power: float = 1
 @export var qte_scene: PackedScene = null
+@export var range_type: RangeType = RangeType.MELEE
 
 #This is the one and done function that runs the whole attack sequence
 func execute(user, targets: Array) -> void:
