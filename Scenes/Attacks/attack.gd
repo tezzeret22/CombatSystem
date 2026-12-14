@@ -7,8 +7,8 @@ class_name Attack
 #=====================
 
 
-enum TargetingType {SINGLE, ALL, SELF}
-enum RangeType {MELEE, RANGED, AREA}
+enum TargetingType {SINGLE, ALL, SELF, AREA}
+enum RangeType {MELEE, RANGED}
 
 @export var name: String = ""
 @export var animation_name: String = ""

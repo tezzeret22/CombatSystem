@@ -5,6 +5,7 @@
 [ext_resource type="Resource" uid="uid://bf7bvdv88qks0" path="res://Scenes/Attacks/strike.tres" id="3_gy20a"]
 [ext_resource type="Resource" uid="uid://bse3llayhto6w" path="res://Scenes/Attacks/ranged_attack.tres" id="4_cqrjx"]
 [ext_resource type="AnimationLibrary" uid="uid://cwoll05rkj835" path="res://Animations/Character_animations.res" id="4_gy20a"]
+[ext_resource type="Resource" uid="uid://bgc1cc0m8apng" path="res://Scenes/Attacks/area_strike.tres" id="5_khnq4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8uv83"]
 size = Vector2(40, 40)
@@ -25,7 +26,7 @@ melee_attack_range = 50
 max_hp = 10
 max_strength = 2
 max_fp = 5
-attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a"), ExtResource("4_cqrjx")])
+attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a"), ExtResource("4_cqrjx"), ExtResource("5_khnq4")])
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1754139030]
 offset_left = -20.0

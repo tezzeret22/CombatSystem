@@ -3,15 +3,17 @@ extends CanvasLayer
 #Variable to adjust the state of battle ui
 var selected_action: int = 0
 var selected_enemy: int = 0
+var player_action: Attack = null
 
 var in_action_select_phase: bool = false
 var in_target_select_phase: bool = false
 
 var enemies: Array = []
+var enemies_in_range: Array = []
 var player: CharacterBody2D = null
 
 signal action_selected(action: Attack)
-signal enemy_selected(enemy: Combatant)
+signal enemies_selected(targets: Array)
 
 const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
 
@@ -35,7 +37,12 @@ func setup_combat_ui():
 
 func _unhandled_input(event: InputEvent) -> void:
 	if in_target_select_phase:
-		target_select(event)
+		print("in target select phase")
+		match player_action.targeting_type:
+			Attack.TargetingType.SINGLE:
+				single_target_select(event)
+			Attack.TargetingType.ALL:
+				all_target_select(event)
 		
 func start_action_select_phase():
 	in_action_select_phase = true
@@ -58,44 +65,19 @@ func end_action_select_phase():
 
 func end_target_select_phase():
 	in_target_select_phase = false
+	enemies_in_range = []
 
-#This function start the target on the last targeted enemy, or the next living enemy
-func start_target_select_phase():
+func start_target_select_phase(action: Attack):
 	in_target_select_phase = true
+	player_action = action
 	selected_enemy = 0
+	
+	#Highlight changes based on targeting type
 	#Skip over the dead enemies
-	while enemies[selected_enemy].is_dead:
-		selected_enemy = (selected_enemy + 1) % enemies.size()	
+	while enemies_in_range[selected_enemy].is_dead:
+		selected_enemy = (selected_enemy + 1) % enemies_in_range.size()	
 	
-	enemies[selected_enemy].modulate = Color.YELLOW
-	
-#Function for highlighting and selecting the target of the action. It will emit a signal of the selected target.
-func target_select(event):
-
-	
-	if event.is_action_pressed("menu_right"):
-		enemies[selected_enemy].modulate = Color.WHITE
-		selected_enemy = (selected_enemy + 1) % enemies.size()
-		
-		#Skip over the dead enemies
-		while enemies[selected_enemy].is_dead:
-			selected_enemy = (selected_enemy + 1) % enemies.size()
-	
-		enemies[selected_enemy].modulate = Color.YELLOW
-		
-	elif event.is_action_pressed("menu_left"):
-		enemies[selected_enemy].modulate = Color.WHITE
-		selected_enemy = wrapi(selected_enemy - 1, 0, enemies.size())
-		
-		#Skip over the dead enemies
-		while enemies[selected_enemy].is_dead:
-			selected_enemy = wrapi(selected_enemy - 1, 0, enemies.size())
-	
-		enemies[selected_enemy].modulate = Color.YELLOW
-	
-	elif event.is_action_pressed("action"):
-		enemies[selected_enemy].modulate = Color.WHITE
-		enemy_selected.emit(enemies[selected_enemy])
+	enemies_in_range[selected_enemy].modulate = Color.YELLOW
 
 func cleanup_combat_ui():
 	selected_enemy = 0
@@ -106,4 +88,41 @@ func cleanup_combat_ui():
 func _on_action_button_pressed(action) -> void:
 	action_selected.emit(action)
 	
+func single_target_select(event):
+	print("select a single target")
+	if event.is_action_pressed("menu_right"):
+		enemies_in_range[selected_enemy].modulate = Color.WHITE
+		selected_enemy = (selected_enemy + 1) % enemies_in_range.size()
 	
+		#Skip over the dead enemies
+		while enemies_in_range[selected_enemy].is_dead:
+			selected_enemy = (selected_enemy + 1) % enemies_in_range.size()
+
+		enemies_in_range[selected_enemy].modulate = Color.YELLOW
+	
+	elif event.is_action_pressed("menu_left"):
+		enemies_in_range[selected_enemy].modulate = Color.WHITE
+		selected_enemy = wrapi(selected_enemy - 1, 0, enemies_in_range.size())
+		
+		#Skip over the dead enemies
+		while enemies_in_range[selected_enemy].is_dead:
+			selected_enemy = wrapi(selected_enemy - 1, 0, enemies_in_range.size())
+
+		enemies_in_range[selected_enemy].modulate = Color.YELLOW
+	
+	elif event.is_action_pressed("action"):
+		enemies_in_range[selected_enemy].modulate = Color.WHITE
+		var selected_enemy_array: Array = [enemies_in_range[selected_enemy]]
+		enemies_selected.emit(selected_enemy_array)
+		
+func all_target_select(event):
+	for enemy in enemies_in_range:
+		enemy.modulate = Color.YELLOW
+	
+	if event.is_action_pressed("action"):
+		for enemy in enemies_in_range:
+			enemy.modulate = Color.WHITE
+		enemies_selected.emit(enemies_in_range)
+		
+		
+		

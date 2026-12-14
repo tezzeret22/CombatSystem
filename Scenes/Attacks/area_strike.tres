@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Attack" format=3 uid="uid://bgc1cc0m8apng"]
+
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="1_2j0up"]
+
+[resource]
+script = ExtResource("1_2j0up")
+name = "Bombard"
+animation_name = "strike"
+range_type = 1
+metadata/_custom_type_script = "uid://cxywhynib1cq0"

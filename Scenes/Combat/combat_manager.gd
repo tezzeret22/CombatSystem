@@ -17,6 +17,7 @@ var selected_target_index: int = 0
 
 #Packed Scenes
 const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
+const CIRCLE: PackedScene = preload("res://Scenes/Combat/range_circle.tscn")
 var current_arena: Node2D = null
 
 
@@ -74,29 +75,39 @@ func player_turn():
 	var valid_targets: bool = false
 	var player_action = null
 	
-	while not valid_targets:
+	player.turn_start_position = player.global_position
 	
-		player.turn_start_position = player.global_position
-
-		player.action_select_phase = true
-		combat_ui.start_action_select_phase()
-
+	#Draw a circle based on how far the player can move.
+	var player_movement_circle = CIRCLE.instantiate()
+	player_movement_circle.setup(player.combat_movement_range)
+	player_movement_circle.global_position = player.turn_start_position
+	add_child(player_movement_circle)
+	
+	player.action_select_phase = true
+	combat_ui.start_action_select_phase()
+	
+	while not valid_targets:
+		
 		#Wait for the signal from the battle_ui to continue
 		player_action = await combat_ui.action_selected
 
-		print("Action Chose: ", player_action)
+		print("Action Chose: ", player_action.name)
 
-		player.action_select_phase = false
-		player.velocity = Vector2.ZERO
-		combat_ui.enemies = await targets_in_range(player_action)
+		combat_ui.enemies_in_range = targets_in_range(player_action)
 		
-		if combat_ui.enemies.size() > 0:
+		if combat_ui.enemies_in_range.size() > 0:
 			valid_targets = true
-		
-	await combat_ui.end_action_select_phase()
-	await combat_ui.start_target_select_phase()
+		else:
+			print("No valid targets")
 	
-	var action_target: Array = [await combat_ui.enemy_selected]
+	player_movement_circle.queue_free()
+	player.action_select_phase = false
+	player.velocity = Vector2.ZERO
+	
+	await combat_ui.end_action_select_phase()
+	await combat_ui.start_target_select_phase(player_action)
+	
+	var action_target: Array = await combat_ui.enemies_selected
 	
 	combat_ui.end_target_select_phase()
 	
@@ -169,7 +180,7 @@ func targets_in_range(attack: Attack) -> Array:
 			print("range_type not found")
 			
 	for enemy in enemies:
-		if player.global_position.distance_to(enemy.global_position) <= attack_range:
+		if player.global_position.distance_to(enemy.global_position) <= attack_range and not enemy.is_dead:
 			enemies_in_range.append(enemy)
 					
 	return enemies_in_range
