@@ -18,6 +18,8 @@ var enemies: Array = []
 const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
 const CIRCLE: PackedScene = preload("res://Scenes/Combat/range_circle.tscn")
 var current_arena: Node2D = null
+var player_movement_circle = null
+var targets_in_range: Array = []
 
 
 #Functionto run when player collides with an enemy, that sets up all things that combat needs
@@ -67,54 +69,11 @@ func run_combat():
 	
 func player_turn():
 	print("Player's Turn")
-	
-	var valid_targets: bool = false
-	var player_action: Attack = null
-	
-	player.turn_start_position = player.global_position
-	
-	#Draw a circle based on how far the player can move.
-	var player_movement_circle = CIRCLE.instantiate()
-	player_movement_circle.setup(player.combat_movement_range)
-	player_movement_circle.global_position = player.turn_start_position
-	add_child(player_movement_circle)
-	
-	player.action_select_phase = true
-	combat_ui.start_action_select_phase()
-	
-	var targets_in_range: Array = []
-	
-	while not valid_targets:
-		
-		#Wait for the signal from the battle_ui to continue
-		player_action = await combat_ui.action_selected
-
-		targets_in_range = get_targets_in_range(player_action)
-		
-		if targets_in_range.size() > 0:
-			valid_targets = true
-		else:
-			print("No valid targets")
-	
-	player_movement_circle.queue_free()
-	player.action_select_phase = false
-	player.velocity = Vector2.ZERO
-	
-	await combat_ui.end_action_select_phase()
-	
-	match player_action.targeting_type:
-		Attack.TargetingType.SINGLE:
-			combat_ui.setup_single_target(targets_in_range)
-		Attack.TargetingType.ALL:
-			combat_ui.setup_all_target(targets_in_range)
-		_:
-			print("No valid targeting Type")
-	
-	var action_target: Array = await combat_ui.targets_selected
-	
-	combat_ui.end_target_select()
-	
-	await player_action.execute(player, action_target)
+	begin_player_movement()
+	var selected_action: Attack = await choose_action()
+	end_player_movement()
+	var selected_target: Array = await choose_target(selected_action)
+	await selected_action.execute(player, selected_target)
 	
 	
 func enemy_turn(enemy):
@@ -187,5 +146,51 @@ func get_targets_in_range(attack: Attack) -> Array:
 			enemies_in_range.append(enemy)
 					
 	return enemies_in_range
-					
-					
+
+func begin_player_movement() -> void:
+	player.turn_start_position = player.global_position
+	player.action_select_phase = true
+
+	#Draw a circle based on how far the player can move.
+	player_movement_circle = CIRCLE.instantiate()
+	player_movement_circle.setup(player.combat_movement_range)
+	player_movement_circle.global_position = player.turn_start_position
+	add_child(player_movement_circle)
+
+func end_player_movement() -> void:
+	player_movement_circle.queue_free()
+	player.action_select_phase = false
+	player.velocity = Vector2.ZERO
+
+func choose_action() -> Attack:
+	combat_ui.start_action_select_phase()
+
+	targets_in_range = []
+	var valid_targets: bool = false
+	var player_action: Attack = null
+
+	while not valid_targets:
+		#Wait for the signal from the battle_ui to continue
+		player_action = await combat_ui.action_selected
+
+		targets_in_range = get_targets_in_range(player_action)
+
+		if targets_in_range.size() > 0:
+			valid_targets = true
+		else:
+			print("No valid targets")
+
+	combat_ui.end_action_select_phase()
+	return player_action
+			
+func choose_target(player_action: Attack) -> Array:
+	match player_action.targeting_type:
+		Attack.TargetingType.SINGLE:
+			combat_ui.setup_single_target(targets_in_range)
+		Attack.TargetingType.ALL:
+			combat_ui.setup_all_target(targets_in_range)
+		_:
+			print("No valid targeting Type")
+	var selected_target: Array = await combat_ui.targets_selected
+	combat_ui.end_target_select()
+	return selected_target
