@@ -1,19 +1,17 @@
 extends CanvasLayer
 
+class_name CombatUI
+
+#Combat state enum
+enum State {NONE, ACTION_SELECT, SELECT_ONE_TARGET, CONFIRM_TARGET}
+
 #Variable to adjust the state of battle ui
-var selected_action: int = 0
-var selected_enemy: int = 0
-var player_action: Attack = null
-
-var in_action_select_phase: bool = false
-var in_target_select_phase: bool = false
-
-var enemies: Array = []
-var enemies_in_range: Array = []
-var player: CharacterBody2D = null
+var selected_target: int = 0
+var state: State = State.NONE
+var target_list: Array = []
 
 signal action_selected(action: Attack)
-signal enemies_selected(targets: Array)
+signal targets_selected(targets: Array)
 
 const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
 
@@ -25,9 +23,8 @@ func _ready() -> void:
 
 #Set up the combat ui
 #Populate all the buttons and labels with the proper attacks.
-func setup_combat_ui():
-	#Set each action button to bind to the specific attack they are portraying. Replace this with a for loop.
-	for attack in player.attacks:
+func setup_combat_ui(player_attacks: Array[Attack]):
+	for attack in player_attacks:
 		var button: Button = ACTION_BUTTON.instantiate()
 		button.disabled = false
 		button.focus_mode = Control.FOCUS_ALL
@@ -36,16 +33,14 @@ func setup_combat_ui():
 		%ActionList.add_child(button)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if in_target_select_phase:
-		print("in target select phase")
-		match player_action.targeting_type:
-			Attack.TargetingType.SINGLE:
-				single_target_select(event)
-			Attack.TargetingType.ALL:
-				all_target_select(event)
+	match state:
+		State.SELECT_ONE_TARGET:
+			single_target_select(event)
+		State.CONFIRM_TARGET:
+			confirm_target(event)
 		
 func start_action_select_phase():
-	in_action_select_phase = true
+	state = State.ACTION_SELECT
 	var action_buttons: Array = %ActionList.get_children()
 	for button in action_buttons:
 		button.disabled = false
@@ -54,7 +49,7 @@ func start_action_select_phase():
 	%ActionList.get_child(0).grab_focus()
 	
 func end_action_select_phase():
-	in_action_select_phase = false
+	state = State.NONE
 	
 	var action_buttons: Array = %ActionList.get_children()
 	for button in action_buttons:
@@ -63,24 +58,12 @@ func end_action_select_phase():
 	
 	get_viewport().gui_release_focus()
 
-func end_target_select_phase():
-	in_target_select_phase = false
-	enemies_in_range = []
-
-func start_target_select_phase(action: Attack):
-	in_target_select_phase = true
-	player_action = action
-	selected_enemy = 0
-	
-	#Highlight changes based on targeting type
-	#Skip over the dead enemies
-	while enemies_in_range[selected_enemy].is_dead:
-		selected_enemy = (selected_enemy + 1) % enemies_in_range.size()	
-	
-	enemies_in_range[selected_enemy].modulate = Color.YELLOW
+func end_target_select():
+	state = State.NONE
+	target_list = []
 
 func cleanup_combat_ui():
-	selected_enemy = 0
+	selected_target = 0
 	for button in %ActionList.get_children():
 		%ActionList.remove_child(button)
 		button.queue_free()
@@ -89,40 +72,40 @@ func _on_action_button_pressed(action) -> void:
 	action_selected.emit(action)
 	
 func single_target_select(event):
-	print("select a single target")
 	if event.is_action_pressed("menu_right"):
-		enemies_in_range[selected_enemy].modulate = Color.WHITE
-		selected_enemy = (selected_enemy + 1) % enemies_in_range.size()
-	
-		#Skip over the dead enemies
-		while enemies_in_range[selected_enemy].is_dead:
-			selected_enemy = (selected_enemy + 1) % enemies_in_range.size()
-
-		enemies_in_range[selected_enemy].modulate = Color.YELLOW
+		target_list[selected_target].modulate = Color.WHITE
+		selected_target = (selected_target + 1) % target_list.size()
+		target_list[selected_target].modulate = Color.YELLOW
 	
 	elif event.is_action_pressed("menu_left"):
-		enemies_in_range[selected_enemy].modulate = Color.WHITE
-		selected_enemy = wrapi(selected_enemy - 1, 0, enemies_in_range.size())
-		
-		#Skip over the dead enemies
-		while enemies_in_range[selected_enemy].is_dead:
-			selected_enemy = wrapi(selected_enemy - 1, 0, enemies_in_range.size())
-
-		enemies_in_range[selected_enemy].modulate = Color.YELLOW
+		target_list[selected_target].modulate = Color.WHITE
+		selected_target = wrapi(selected_target - 1, 0, target_list.size())
+		target_list[selected_target].modulate = Color.YELLOW
 	
 	elif event.is_action_pressed("action"):
-		enemies_in_range[selected_enemy].modulate = Color.WHITE
-		var selected_enemy_array: Array = [enemies_in_range[selected_enemy]]
-		enemies_selected.emit(selected_enemy_array)
+		target_list[selected_target].modulate = Color.WHITE
+		var selected_target_array: Array = [target_list[selected_target]]
+		targets_selected.emit(selected_target_array)
 		
-func all_target_select(event):
-	for enemy in enemies_in_range:
-		enemy.modulate = Color.YELLOW
-	
+func confirm_target(event):
 	if event.is_action_pressed("action"):
-		for enemy in enemies_in_range:
-			enemy.modulate = Color.WHITE
-		enemies_selected.emit(enemies_in_range)
+		for target in target_list:
+			target.modulate = Color.WHITE
+		targets_selected.emit(target_list)
 		
 		
-		
+func setup_single_target(targets_in_range):
+	print("select a single target")
+	state = State.SELECT_ONE_TARGET
+	target_list = targets_in_range
+	selected_target = 0
+	target_list[selected_target].modulate = Color.YELLOW
+
+func setup_all_target(targets_in_range):
+	print("All Targets Selected")
+	state = State.CONFIRM_TARGET
+	target_list = targets_in_range
+	
+	for target in target_list:
+		target.modulate = Color.YELLOW
+	

@@ -8,12 +8,11 @@ extends Node
 
 #Combat State Variabls
 var in_combat: bool = false
-var combat_ui = null #The UI will register itself on load
+var combat_ui: CombatUI = null #The UI will register itself on load
 
 #Entinties in combat
 var player: CharacterBody2D = null
 var enemies: Array = []
-var selected_target_index: int = 0
 
 #Packed Scenes
 const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
@@ -41,12 +40,9 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 	for enemy in enemies:
 		enemy.in_combat = true
 	
-	#Send the enemies array to the combat UI for selection purposes
-	combat_ui.enemies = enemies
-	combat_ui.player = player
 	combat_ui.visible = true
 	
-	combat_ui.setup_combat_ui()
+	combat_ui.setup_combat_ui(player.attacks)
 	
 	await move_combatants_apart (enemy_contacted)
 	#player.turn_start_position = player.global_position
@@ -73,7 +69,7 @@ func player_turn():
 	print("Player's Turn")
 	
 	var valid_targets: bool = false
-	var player_action = null
+	var player_action: Attack = null
 	
 	player.turn_start_position = player.global_position
 	
@@ -86,16 +82,16 @@ func player_turn():
 	player.action_select_phase = true
 	combat_ui.start_action_select_phase()
 	
+	var targets_in_range: Array = []
+	
 	while not valid_targets:
 		
 		#Wait for the signal from the battle_ui to continue
 		player_action = await combat_ui.action_selected
 
-		print("Action Chose: ", player_action.name)
-
-		combat_ui.enemies_in_range = targets_in_range(player_action)
+		targets_in_range = get_targets_in_range(player_action)
 		
-		if combat_ui.enemies_in_range.size() > 0:
+		if targets_in_range.size() > 0:
 			valid_targets = true
 		else:
 			print("No valid targets")
@@ -105,11 +101,18 @@ func player_turn():
 	player.velocity = Vector2.ZERO
 	
 	await combat_ui.end_action_select_phase()
-	await combat_ui.start_target_select_phase(player_action)
 	
-	var action_target: Array = await combat_ui.enemies_selected
+	match player_action.targeting_type:
+		Attack.TargetingType.SINGLE:
+			combat_ui.setup_single_target(targets_in_range)
+		Attack.TargetingType.ALL:
+			combat_ui.setup_all_target(targets_in_range)
+		_:
+			print("No valid targeting Type")
 	
-	combat_ui.end_target_select_phase()
+	var action_target: Array = await combat_ui.targets_selected
+	
+	combat_ui.end_target_select()
 	
 	await player_action.execute(player, action_target)
 	
@@ -168,7 +171,7 @@ func cleanup_combat() -> void:
 	
 	combat_ui.cleanup_combat_ui()
 	
-func targets_in_range(attack: Attack) -> Array:
+func get_targets_in_range(attack: Attack) -> Array:
 	var enemies_in_range: Array = []
 	var attack_range: float = 0.0
 	match attack.range_type:
