@@ -4,3 +4,4 @@
 
 [node name="RangeCircle" type="Node2D" unique_id=511503431]
 script = ExtResource("1_qirnk")
+line_width = 2.0

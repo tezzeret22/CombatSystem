@@ -8,7 +8,7 @@ extends Node
 
 #Combat State Variabls
 var in_combat: bool = false
-var combat_ui: CombatUI = null #The UI will register itself on load
+var combat_ui = null #The UI will register itself on load
 
 #Entinties in combat
 var player: CharacterBody2D = null
@@ -189,6 +189,8 @@ func choose_target(player_action: Attack) -> Array:
 			combat_ui.setup_single_target(targets_in_range)
 		Attack.TargetingType.ALL:
 			combat_ui.setup_all_target(targets_in_range)
+		Attack.TargetingType.AREA:
+			combat_ui.setup_area_target()
 		_:
 			print("No valid targeting Type")
 	var selected_target: Array = await combat_ui.targets_selected

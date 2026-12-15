@@ -108,4 +108,7 @@ func setup_all_target(targets_in_range):
 	
 	for target in target_list:
 		target.modulate = Color.YELLOW
+		
+func setup_area_target():
+	pass
 	

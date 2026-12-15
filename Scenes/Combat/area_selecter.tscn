@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c7wv7gt3bekb1"]
+
+[ext_resource type="Script" uid="uid://byukn7jr6r4fr" path="res://Scenes/Combat/area_selecter.gd" id="1_eyvr6"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_8uv83"]
+resource_local_to_scene = true
+
+[node name="AreaSelecter" type="Area2D" unique_id=1043794487]
+collision_layer = 8
+collision_mask = 2
+script = ExtResource("1_eyvr6")
+circle_color = Color(0.38431373, 1, 1, 0.36862746)
+line_width = 2.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1557880961]
+shape = SubResource("CircleShape2D_8uv83")
