@@ -6,6 +6,6 @@
 script = ExtResource("1_2j0up")
 name = "Bombard"
 animation_name = "strike"
-targeting_type = 1
+targeting_type = 3
 range_type = 1
 metadata/_custom_type_script = "uid://cxywhynib1cq0"

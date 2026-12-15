@@ -3,22 +3,25 @@ extends CanvasLayer
 class_name CombatUI
 
 #Combat state enum
-enum State {NONE, ACTION_SELECT, SELECT_ONE_TARGET, CONFIRM_TARGET}
+enum State {NONE, ACTION_SELECT, SELECT_ONE_TARGET, CONFIRM_TARGET, PLACE_AREA}
 
 #Variable to adjust the state of battle ui
 var selected_target: int = 0
 var state: State = State.NONE
 var target_list: Array = []
+var area_selector = null
 
 signal action_selected(action: Attack)
 signal targets_selected(targets: Array)
 
 const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
+const AREA_SELECTER = preload("res://Scenes/Combat/area_selector.tscn")
 
 func _ready() -> void:
 	print("combat is geting ready")
 	self.visible = false
 	CombatManager.combat_ui = self
+	set_physics_process(false)
 	
 
 #Set up the combat ui
@@ -38,7 +41,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			single_target_select(event)
 		State.CONFIRM_TARGET:
 			confirm_target(event)
-		
+		State.PLACE_AREA:
+			place_area(event)
+
+func _physics_process(delta: float) -> void:
+	match state:
+		State.PLACE_AREA:
+			update_area_selector(delta)
+
 func start_action_select_phase():
 	state = State.ACTION_SELECT
 	var action_buttons: Array = %ActionList.get_children()
@@ -61,6 +71,10 @@ func end_action_select_phase():
 func end_target_select():
 	state = State.NONE
 	target_list = []
+	if area_selector:
+		area_selector.queue_free()
+		area_selector = null
+	set_physics_process(false)
 
 func cleanup_combat_ui():
 	selected_target = 0
@@ -93,7 +107,24 @@ func confirm_target(event):
 			target.modulate = Color.WHITE
 		targets_selected.emit(target_list)
 		
+func place_area(event):
+	if event.is_action_pressed("action"):
+		for target in target_list:
+			target.modulate = Color.WHITE
+		targets_selected.emit(target_list)
 		
+func update_area_selector(delta: float):
+	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	area_selector.move(direction, delta)
+	
+	for target in target_list:
+		target.modulate = Color.WHITE
+		
+	target_list = area_selector.get_targets()
+
+	for target in target_list:
+		target.modulate = Color.YELLOW
+
 func setup_single_target(targets_in_range):
 	print("select a single target")
 	state = State.SELECT_ONE_TARGET
@@ -109,6 +140,11 @@ func setup_all_target(targets_in_range):
 	for target in target_list:
 		target.modulate = Color.YELLOW
 		
-func setup_area_target():
-	pass
+func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Vector2):
+	print("Select an Area to attack")
+	state = State.PLACE_AREA
+	area_selector = AREA_SELECTER.instantiate()
+	parent.add_child(area_selector)
+	area_selector.setup(radius, leash_range, center)
+	set_physics_process(true)
 	

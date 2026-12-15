@@ -9,15 +9,7 @@ var radius: int = 50
 var leash_length: int = 50
 var center: Vector2 = Vector2.ZERO
 
-signal area_placed(bodies)
-
-func _physics_process(delta: float) -> void:
-	
-	if Input.is_action_just_pressed("action"):
-		area_placed.emit(get_targets())
-		return
-	
-	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+func move(direction: Vector2, delta: float):
 	global_position += (direction * move_speed) * delta
 	var vector_from_center: Vector2 = global_position - center
 	global_position = center + (vector_from_center).limit_length(leash_length)

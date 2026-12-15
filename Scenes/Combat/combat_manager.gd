@@ -190,7 +190,7 @@ func choose_target(player_action: Attack) -> Array:
 		Attack.TargetingType.ALL:
 			combat_ui.setup_all_target(targets_in_range)
 		Attack.TargetingType.AREA:
-			combat_ui.setup_area_target()
+			combat_ui.setup_area_target(current_arena, 50, player.ranged_attack_range, player.global_position)
 		_:
 			print("No valid targeting Type")
 	var selected_target: Array = await combat_ui.targets_selected
