@@ -8,6 +8,7 @@ extends Area2D
 var radius: int = 50
 var leash_length: int = 50
 var center: Vector2 = Vector2.ZERO
+var valid_targets: Array[Combatant] = []
 
 func move(direction: Vector2, delta: float):
 	global_position += (direction * move_speed) * delta
@@ -18,21 +19,22 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, radius, circle_color)
 	draw_arc(Vector2.ZERO, radius, 0, TAU, 64, arc_color, line_width)
 	
-func setup(new_radius: int, new_leash: int, new_center: Vector2):
+func setup(new_radius: int, new_leash: int, new_center: Vector2, new_valid_targets: Array):
 	$CollisionShape2D.shape.radius = new_radius
 	radius = new_radius
 	leash_length = new_leash
 	center = new_center
 	global_position = center
+	valid_targets = new_valid_targets
 	queue_redraw()
 
 func get_targets() -> Array:
 	var overlapping_bodies: Array = get_overlapping_bodies()
-	var valid_targets: Array = []
+	var current_targets: Array[Combatant] = []
 	
 	for body in overlapping_bodies:
-		if body is Combatant:
-			valid_targets.append(body)
+		if valid_targets.has(body):
+			current_targets.append(body)
 
-	return valid_targets
+	return current_targets
 	

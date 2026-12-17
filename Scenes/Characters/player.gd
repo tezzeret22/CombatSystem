@@ -3,8 +3,6 @@ extends Combatant
 @export var walk_speed: int = 10
 @export var test_target: CharacterBody2D = null
 @export var combat_movement_range: int = 25
-@export var melee_attack_range: int = 25
-@export var ranged_attack_range: int = 200
 
 var turn_start_position: Vector2 = Vector2.ZERO
 var combat_state: bool = false

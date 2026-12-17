@@ -11,15 +11,15 @@ var in_combat: bool = false
 var combat_ui = null #The UI will register itself on load
 
 #Entinties in combat
-var player: CharacterBody2D = null
+var player: Combatant = null
 var enemies: Array = []
+var combatants: Array = []
 
 #Packed Scenes
 const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
 const CIRCLE: PackedScene = preload("res://Scenes/Combat/range_circle.tscn")
 var current_arena: Node2D = null
 var player_movement_circle = null
-var targets_in_range: Array = []
 
 
 #Functionto run when player collides with an enemy, that sets up all things that combat needs
@@ -31,7 +31,7 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 	player = current_player
 	enemies = player.get_nearby_enemies()
 	
-	var combatants: Array = [player] + enemies
+	combatants = [player] + enemies
 	current_arena = ARENA_SCENE.instantiate()
 	get_tree().current_scene.add_child(current_arena)
 	current_arena.position_arena(combatants)
@@ -70,9 +70,20 @@ func run_combat():
 func player_turn():
 	print("Player's Turn")
 	begin_player_movement()
-	var selected_action: Attack = await choose_action()
+	
+	var valid_action: bool = false
+	var selected_action: Attack = null
+	var valid_targets: Array[Combatant] = []
+	
+	while not valid_action:
+		selected_action = await choose_action()
+		for combatant in combatants:
+			if is_valid_target(player, combatant, selected_action):
+				valid_targets.append(combatant)
+				valid_action = true
+		
 	end_player_movement()
-	var selected_target: Array = await choose_target(selected_action)
+	var selected_target: Array = await choose_target(selected_action, valid_targets)
 	await selected_action.execute(player, selected_target)
 	
 	
@@ -129,24 +140,8 @@ func cleanup_combat() -> void:
 	in_combat = false
 	
 	combat_ui.cleanup_combat_ui()
-	
-func get_targets_in_range(attack: Attack) -> Array:
-	var enemies_in_range: Array = []
-	var attack_range: float = 0.0
-	match attack.range_type:
-		Attack.RangeType.MELEE:
-			attack_range = player.melee_attack_range
-		Attack.RangeType.RANGED:
-			attack_range = player.ranged_attack_range
-		_:
-			print("range_type not found")
-			
-	for enemy in enemies:
-		if player.global_position.distance_to(enemy.global_position) <= attack_range and not enemy.is_dead:
-			enemies_in_range.append(enemy)
-					
-	return enemies_in_range
 
+#This sets the proper player state to be able to move around the arena.
 func begin_player_movement() -> void:
 	player.turn_start_position = player.global_position
 	player.action_select_phase = true
@@ -164,35 +159,70 @@ func end_player_movement() -> void:
 
 func choose_action() -> Attack:
 	combat_ui.start_action_select_phase()
-
-	targets_in_range = []
-	var valid_targets: bool = false
 	var player_action: Attack = null
-
-	while not valid_targets:
-		#Wait for the signal from the battle_ui to continue
-		player_action = await combat_ui.action_selected
-
-		targets_in_range = get_targets_in_range(player_action)
-
-		if targets_in_range.size() > 0:
-			valid_targets = true
-		else:
-			print("No valid targets")
-
+	player_action = await combat_ui.action_selected
 	combat_ui.end_action_select_phase()
 	return player_action
-			
-func choose_target(player_action: Attack) -> Array:
+
+#Figure out the targeting type and set up the UI to show the targets of that targeting type
+func choose_target(player_action: Attack, target_list: Array[Combatant]) -> Array:
 	match player_action.targeting_type:
 		Attack.TargetingType.SINGLE:
-			combat_ui.setup_single_target(targets_in_range)
+			combat_ui.setup_single_target(target_list)
 		Attack.TargetingType.ALL:
-			combat_ui.setup_all_target(targets_in_range)
+			combat_ui.setup_all_target(target_list)
 		Attack.TargetingType.AREA:
-			combat_ui.setup_area_target(current_arena, 50, player.ranged_attack_range, player.global_position)
+			combat_ui.setup_area_target(current_arena, 50, player.ranged_attack_range, player.global_position, target_list)
 		_:
 			print("No valid targeting Type")
 	var selected_target: Array = await combat_ui.targets_selected
 	combat_ui.end_target_select()
 	return selected_target
+
+#Checks if the target is able to be targeted.
+#Returns a bool of if the target is valid
+func is_valid_target(user: Combatant, target: Combatant, attack: Attack) -> bool:
+	var same_side: bool = user.faction == target.faction
+	var distance_to_target: float = user.global_position.distance_to(target.global_position)
+	var attack_range: float = 0.0
+	
+	if attack.targets_dead != target.is_dead:
+		return false
+		
+	match attack.valid_target:
+		Attack.ValidTarget.ENEMY:
+			if same_side:
+				return false
+		Attack.ValidTarget.ALLY:
+			if not same_side:
+				return false
+		Attack.ValidTarget.ANY:
+			pass
+		Attack.ValidTarget.SELF:
+			if user != target:
+				return false
+		_:
+			push_warning("Valid Target Type not found")
+	
+	
+	#Area attacks don't need to check range:
+	if attack.targeting_type == Attack.TargetingType.AREA:
+		return true
+	#Check if the target is in range
+	#Get attack range
+	match attack.range_type:
+		Attack.RangeType.MELEE:
+			attack_range = user.melee_attack_range
+		Attack.RangeType.RANGED:
+			attack_range = user.ranged_attack_range
+		_:
+			push_warning("range_type not found")
+	
+	if distance_to_target > attack_range:
+		return false
+	
+	return true
+	
+	
+	
+	

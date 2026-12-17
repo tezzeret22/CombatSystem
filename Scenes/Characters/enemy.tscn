@@ -154,6 +154,7 @@ collision_mask = 5
 script = ExtResource("1_lsx3x")
 max_hp = 2
 attacks = Array[ExtResource("2_ixshx")]([ExtResource("3_4453e")])
+faction = 1
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1572073841]
 color = Color(1, 0.2, 1, 1)

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Attack" format=3 uid="uid://dpb5p6r22ks5o"]
+
+[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="1_ow7ry"]
+
+[resource]
+script = ExtResource("1_ow7ry")
+name = "Heal"
+animation_name = "strike"
+power = -1.0
+valid_target = 1
+metadata/_custom_type_script = "uid://cxywhynib1cq0"

@@ -125,26 +125,27 @@ func update_area_selector(delta: float):
 	for target in target_list:
 		target.modulate = Color.YELLOW
 
-func setup_single_target(targets_in_range):
+func setup_single_target(valid_targets):
 	print("select a single target")
 	state = State.SELECT_ONE_TARGET
-	target_list = targets_in_range
+	target_list = valid_targets
 	selected_target = 0
 	target_list[selected_target].modulate = Color.YELLOW
 
-func setup_all_target(targets_in_range):
+func setup_all_target(valid_targets):
 	print("All Targets Selected")
 	state = State.CONFIRM_TARGET
-	target_list = targets_in_range
+	target_list = valid_targets
 	
 	for target in target_list:
 		target.modulate = Color.YELLOW
 		
-func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Vector2):
+func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Vector2, valid_targets: Array[Combatant]):
 	print("Select an Area to attack")
 	state = State.PLACE_AREA
 	area_selector = AREA_SELECTER.instantiate()
 	parent.add_child(area_selector)
-	area_selector.setup(radius, leash_range, center)
+	area_selector.setup(radius, leash_range, center, valid_targets)
+	target_list = valid_targets
 	set_physics_process(true)
 	

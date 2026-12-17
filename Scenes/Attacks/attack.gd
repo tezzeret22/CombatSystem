@@ -7,15 +7,18 @@ class_name Attack
 #=====================
 
 
-enum TargetingType {SINGLE, ALL, SELF, AREA}
+enum TargetingType {SINGLE, ALL, AREA}
 enum RangeType {MELEE, RANGED}
+enum ValidTarget {ENEMY, ALLY, SELF, ANY}
 
 @export var name: String = ""
 @export var animation_name: String = ""
 @export var targeting_type: TargetingType = TargetingType.SINGLE
-@export var power: float = 1
+@export var power: float = 1.0
 @export var qte_scene: PackedScene = null
 @export var range_type: RangeType = RangeType.MELEE
+@export var valid_target: ValidTarget = ValidTarget.ENEMY
+@export var targets_dead: bool = false
 
 #This is the one and done function that runs the whole attack sequence
 func execute(user, targets: Array) -> void:

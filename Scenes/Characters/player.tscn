@@ -22,11 +22,11 @@ motion_mode = 1
 script = ExtResource("1_3etf2")
 walk_speed = 300
 combat_movement_range = 200
-melee_attack_range = 50
 max_hp = 10
 max_strength = 2
 max_fp = 5
 attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a"), ExtResource("4_cqrjx"), ExtResource("5_khnq4")])
+faction = 0
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1754139030]
 offset_left = -20.0

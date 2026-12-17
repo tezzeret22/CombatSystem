@@ -6,11 +6,18 @@ class_name Combatant
 # This script holds everything that is shared between all entities in a combat.
 #===============================
 
+#This describes who is allied with each other. It will help decide who attacks can hit.
+enum Faction {PLAYER_SIDE, ENEMY_SIDE, NUETRAL}
+
 #Main Stat Block
 @export var max_hp: int = 1
 @export var max_strength: int = 1
 @export var max_fp: int = 1
 @export var attacks: Array[Attack] = []
+@export var melee_attack_range: int = 50
+@export var ranged_attack_range: int = 200
+
+@export var faction: Faction = Faction.NUETRAL
 
 #State of the character
 var in_combat: bool = false #Should be false in a real game
@@ -28,10 +35,8 @@ func _ready() -> void:
 	current_fp = max_fp
 	current_strength = max_strength
 
-	
 	$AnimationPlayer.animation_finished.connect(_on_animation_finished)
 	$AnimationPlayer.play("idle")
-
 
 func take_damage(damage: int) -> void:
 	if is_dead:
