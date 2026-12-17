@@ -10,6 +10,7 @@ var selected_target: int = 0
 var state: State = State.NONE
 var target_list: Array = []
 var area_selector = null
+var valid_targets: Array[Combatant] = []
 
 signal action_selected(action: Attack)
 signal targets_selected(targets: Array)
@@ -39,10 +40,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	match state:
 		State.SELECT_ONE_TARGET:
 			single_target_select(event)
+			confirm_target(event)
 		State.CONFIRM_TARGET:
 			confirm_target(event)
 		State.PLACE_AREA:
-			place_area(event)
+			confirm_target(event)
 
 func _physics_process(delta: float) -> void:
 	match state:
@@ -71,6 +73,7 @@ func end_action_select_phase():
 func end_target_select():
 	state = State.NONE
 	target_list = []
+	valid_targets = []
 	if area_selector:
 		area_selector.queue_free()
 		area_selector = null
@@ -87,29 +90,21 @@ func _on_action_button_pressed(action) -> void:
 	
 func single_target_select(event):
 	if event.is_action_pressed("menu_right"):
-		target_list[selected_target].modulate = Color.WHITE
-		selected_target = (selected_target + 1) % target_list.size()
-		target_list[selected_target].modulate = Color.YELLOW
+		valid_targets[selected_target].modulate = Color.WHITE
+		selected_target = (selected_target + 1) % valid_targets.size()
+		valid_targets[selected_target].modulate = Color.YELLOW
+		target_list = [valid_targets[selected_target]]
 	
 	elif event.is_action_pressed("menu_left"):
-		target_list[selected_target].modulate = Color.WHITE
-		selected_target = wrapi(selected_target - 1, 0, target_list.size())
-		target_list[selected_target].modulate = Color.YELLOW
+		valid_targets[selected_target].modulate = Color.WHITE
+		selected_target = wrapi(selected_target - 1, 0, valid_targets.size())
+		valid_targets[selected_target].modulate = Color.YELLOW
+		target_list = [valid_targets[selected_target]]
 	
-	elif event.is_action_pressed("action"):
-		target_list[selected_target].modulate = Color.WHITE
-		var selected_target_array: Array = [target_list[selected_target]]
-		targets_selected.emit(selected_target_array)
 		
-func confirm_target(event):
+func confirm_target(event: InputEvent):
 	if event.is_action_pressed("action"):
-		for target in target_list:
-			target.modulate = Color.WHITE
-		targets_selected.emit(target_list)
-		
-func place_area(event):
-	if event.is_action_pressed("action"):
-		for target in target_list:
+		for target in valid_targets:
 			target.modulate = Color.WHITE
 		targets_selected.emit(target_list)
 		
@@ -119,33 +114,38 @@ func update_area_selector(delta: float):
 	
 	for target in target_list:
 		target.modulate = Color.WHITE
-		
-	target_list = area_selector.get_targets()
+	
+	target_list = []
+	for body in area_selector.get_targets():
+		if valid_targets.has(body):
+			target_list.append(body)
 
 	for target in target_list:
-		target.modulate = Color.YELLOW
+			target.modulate = Color.YELLOW
 
-func setup_single_target(valid_targets):
+func setup_single_target(new_valid_targets):
 	print("select a single target")
 	state = State.SELECT_ONE_TARGET
-	target_list = valid_targets
+	valid_targets = new_valid_targets
 	selected_target = 0
-	target_list[selected_target].modulate = Color.YELLOW
+	valid_targets[selected_target].modulate = Color.YELLOW
+	target_list = [valid_targets[selected_target]]
 
-func setup_all_target(valid_targets):
+func setup_all_target(new_valid_targets):
 	print("All Targets Selected")
 	state = State.CONFIRM_TARGET
-	target_list = valid_targets
+	valid_targets = new_valid_targets
+	target_list = valid_targets.duplicate()
 	
-	for target in target_list:
+	for target in valid_targets:
 		target.modulate = Color.YELLOW
 		
-func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Vector2, valid_targets: Array[Combatant]):
+func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Vector2, new_valid_targets: Array[Combatant]):
 	print("Select an Area to attack")
 	state = State.PLACE_AREA
 	area_selector = AREA_SELECTER.instantiate()
 	parent.add_child(area_selector)
-	area_selector.setup(radius, leash_range, center, valid_targets)
-	target_list = valid_targets
+	area_selector.setup(radius, leash_range, center)
+	valid_targets = new_valid_targets
 	set_physics_process(true)
 	

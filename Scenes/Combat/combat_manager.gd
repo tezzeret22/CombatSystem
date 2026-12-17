@@ -135,6 +135,7 @@ func cleanup_combat() -> void:
 	for enemy in enemies:
 		enemy.in_combat = false
 	enemies = []
+	combatants = []
 
 	combat_ui.visible = false
 	in_combat = false
