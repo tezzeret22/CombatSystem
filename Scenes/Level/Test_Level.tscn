@@ -6,7 +6,7 @@
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_8uv83"]
 
-[node name="Node2D" type="Node2D" unique_id=1342290781]
+[node name="TestLevel" type="Node2D" unique_id=1342290781]
 
 [node name="Player" parent="." unique_id=1716567330 instance=ExtResource("1_srh8l")]
 position = Vector2(371, 214)
@@ -16,16 +16,7 @@ position = Vector2(371, 214)
 [node name="Enemy5" parent="." unique_id=50420304 instance=ExtResource("2_rybjv")]
 position = Vector2(325, 155)
 
-[node name="Enemy" parent="." unique_id=713551135 instance=ExtResource("2_rybjv")]
-position = Vector2(467, 161)
-
-[node name="Enemy3" parent="." unique_id=1140296495 instance=ExtResource("2_rybjv")]
-position = Vector2(259, 349)
-
 [node name="Area2D" type="Area2D" parent="." unique_id=463798114]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1387306401]
 shape = SubResource("CircleShape2D_8uv83")
-
-[node name="Enemy7" parent="." unique_id=313733578 instance=ExtResource("2_rybjv")]
-position = Vector2(549, 292)

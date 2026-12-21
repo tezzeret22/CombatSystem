@@ -1,23 +1,22 @@
 extends Combatant
+class_name Player
+
+enum State {OVERWORLD, COMBAT_MOVE, COMBAT_IDLE}
 
 @export var walk_speed: int = 10
-@export var test_target: CharacterBody2D = null
 @export var combat_movement_range: int = 25
 
 var turn_start_position: Vector2 = Vector2.ZERO
-var combat_state: bool = false
-var overworld_state: bool = true
-var action_select_phase: bool = false
+var state: State = State.OVERWORLD
 
 func _physics_process(delta: float) -> void:
-	#The character has 2 states, combat state and overworld state.
-	if in_combat: 
-		if action_select_phase:
+	match state:
+		State.OVERWORLD:
+			move_overworld()
+		State.COMBAT_MOVE:
 			move_combat()
-	
-	elif overworld_state:
-		move_overworld()
-		
+		State.COMBAT_IDLE:
+			pass
 	move_and_slide()
 
 func move_overworld() -> void:
@@ -54,6 +53,16 @@ func get_nearby_enemies() -> Array:
 			nearby_enemies.append(body)
 
 	return nearby_enemies
+
+func set_overworld_state() -> void:
+	state = State.OVERWORLD
+
+func set_combat_idle_state() -> void:
+	state = State.COMBAT_IDLE
+	velocity = Vector2.ZERO
+
+func set_combat_move_state() -> void:
+	state = State.COMBAT_MOVE
 
 func _on_detection_area_2d_body_entered(body: Node2D) -> void:
 	if body.is_in_group("enemy"):

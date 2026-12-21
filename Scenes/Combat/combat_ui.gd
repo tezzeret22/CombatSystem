@@ -13,7 +13,8 @@ var area_selector = null
 var valid_targets: Array[Combatant] = []
 
 signal action_selected(action: Attack)
-signal targets_selected(targets: Array)
+signal targets_selected(targets: Array, cancelled: bool)
+signal cancel_signal()
 
 const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
 const AREA_SELECTER = preload("res://Scenes/Combat/area_selector.tscn")
@@ -41,10 +42,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		State.SELECT_ONE_TARGET:
 			single_target_select(event)
 			confirm_target(event)
+			cancel_selection(event)
 		State.CONFIRM_TARGET:
 			confirm_target(event)
+			cancel_selection(event)
 		State.PLACE_AREA:
 			confirm_target(event)
+			cancel_selection(event)
+			
 
 func _physics_process(delta: float) -> void:
 	match state:
@@ -106,7 +111,7 @@ func confirm_target(event: InputEvent):
 	if event.is_action_pressed("action"):
 		for target in valid_targets:
 			target.modulate = Color.WHITE
-		targets_selected.emit(target_list)
+		targets_selected.emit(target_list, false)
 		
 func update_area_selector(delta: float):
 	var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -149,3 +154,8 @@ func setup_area_target(parent: Node2D, radius: int, leash_range: int, center: Ve
 	valid_targets = new_valid_targets
 	set_physics_process(true)
 	
+func cancel_selection(event: InputEvent) -> void:
+	if event.is_action_pressed("cancel"):
+		for target in valid_targets:
+			target.modulate = Color.WHITE
+		targets_selected.emit(valid_targets, true)

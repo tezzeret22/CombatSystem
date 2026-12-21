@@ -8,4 +8,5 @@ name = "Bombard"
 animation_name = "strike"
 targeting_type = 2
 range_type = 1
+area_radius = 50
 metadata/_custom_type_script = "uid://cxywhynib1cq0"

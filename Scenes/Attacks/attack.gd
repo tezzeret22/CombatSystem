@@ -6,7 +6,6 @@ class_name Attack
 #The full data for the attack will be housed in the resource. So it calls the proper functions of the character. 
 #=====================
 
-
 enum TargetingType {SINGLE, ALL, AREA}
 enum RangeType {MELEE, RANGED}
 enum ValidTarget {ENEMY, ALLY, SELF, ANY}
@@ -19,6 +18,7 @@ enum ValidTarget {ENEMY, ALLY, SELF, ANY}
 @export var range_type: RangeType = RangeType.MELEE
 @export var valid_target: ValidTarget = ValidTarget.ENEMY
 @export var targets_dead: bool = false
+@export var area_radius: int = 0
 
 #This is the one and done function that runs the whole attack sequence
 func execute(user, targets: Array) -> void:
@@ -27,8 +27,7 @@ func execute(user, targets: Array) -> void:
 	if qte_scene and user.is_in_group("player"):
 		var qte = qte_scene.instantiate()
 		user.add_child(qte)
-		qte.start_qte(user, targets[0])
-		#qte.position = user.get_node("QTEMarker").position
+		qte.start_qte(user, targets)
 		power_multiplier = await qte.qte_outcome
 		qte.queue_free()
 		

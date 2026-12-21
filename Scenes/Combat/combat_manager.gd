@@ -11,7 +11,7 @@ var in_combat: bool = false
 var combat_ui = null #The UI will register itself on load
 
 #Entinties in combat
-var player: Combatant = null
+var player: Player = null
 var enemies: Array = []
 var combatants: Array = []
 
@@ -23,7 +23,7 @@ var player_movement_circle = null
 
 
 #Functionto run when player collides with an enemy, that sets up all things that combat needs
-func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBody2D) -> void:
+func start_combat(current_player: Player, enemy_contacted: Combatant) -> void:
 	#Only run once in case the signal gets sent again
 	if in_combat:
 		return
@@ -38,7 +38,7 @@ func start_combat(current_player: CharacterBody2D, enemy_contacted: CharacterBod
 	
 	#Set the state to combat for all entities
 	in_combat = true
-	player.in_combat = true
+	player.set_combat_idle_state()
 	for enemy in enemies:
 		enemy.in_combat = true
 	
@@ -69,21 +69,34 @@ func run_combat():
 	
 func player_turn():
 	print("Player's Turn")
-	begin_player_movement()
 	
-	var valid_action: bool = false
 	var selected_action: Attack = null
-	var valid_targets: Array[Combatant] = []
+	var selected_target: Array = []
+	var cancel_attack: bool = true
+	player.turn_start_position = player.global_position
 	
-	while not valid_action:
-		selected_action = await choose_action()
-		for combatant in combatants:
-			if is_valid_target(player, combatant, selected_action):
-				valid_targets.append(combatant)
-				valid_action = true
+	while cancel_attack:
+		begin_player_movement()
+		cancel_attack = false
 		
-	end_player_movement()
-	var selected_target: Array = await choose_target(selected_action, valid_targets)
+		
+		var valid_action: bool = false
+		selected_action = null
+		var valid_targets: Array[Combatant] = []
+		
+		while not valid_action:
+			selected_action = await choose_action()
+			for combatant in combatants:
+				if is_valid_target(player, combatant, selected_action):
+					valid_targets.append(combatant)
+					valid_action = true
+			
+		end_player_movement()
+		var choose_target_return = await choose_target(selected_action, valid_targets)
+		selected_target = choose_target_return[0]
+		cancel_attack = choose_target_return[1]
+		
+	
 	await selected_action.execute(player, selected_target)
 	
 	
@@ -126,7 +139,8 @@ func lose_combat() -> void:
 	get_tree().reload_current_scene()
 	
 func cleanup_combat() -> void:
-	player.in_combat = false
+	if not player.is_dead:
+		player.set_overworld_state()
 	player = null
 	
 	current_arena.queue_free()
@@ -144,8 +158,7 @@ func cleanup_combat() -> void:
 
 #This sets the proper player state to be able to move around the arena.
 func begin_player_movement() -> void:
-	player.turn_start_position = player.global_position
-	player.action_select_phase = true
+	player.set_combat_move_state()
 
 	#Draw a circle based on how far the player can move.
 	player_movement_circle = CIRCLE.instantiate()
@@ -155,8 +168,8 @@ func begin_player_movement() -> void:
 
 func end_player_movement() -> void:
 	player_movement_circle.queue_free()
-	player.action_select_phase = false
-	player.velocity = Vector2.ZERO
+	player.set_combat_idle_state()
+
 
 func choose_action() -> Attack:
 	combat_ui.start_action_select_phase()
@@ -173,12 +186,12 @@ func choose_target(player_action: Attack, target_list: Array[Combatant]) -> Arra
 		Attack.TargetingType.ALL:
 			combat_ui.setup_all_target(target_list)
 		Attack.TargetingType.AREA:
-			combat_ui.setup_area_target(current_arena, 50, player.ranged_attack_range, player.global_position, target_list)
+			combat_ui.setup_area_target(current_arena, player_action.area_radius, player.ranged_attack_range, player.global_position, target_list)
 		_:
 			print("No valid targeting Type")
-	var selected_target: Array = await combat_ui.targets_selected
+	var choose_target_return: Array = await combat_ui.targets_selected
 	combat_ui.end_target_select()
-	return selected_target
+	return choose_target_return
 
 #Checks if the target is able to be targeted.
 #Returns a bool of if the target is valid
@@ -223,7 +236,6 @@ func is_valid_target(user: Combatant, target: Combatant, attack: Attack) -> bool
 		return false
 	
 	return true
-	
 	
 	
 	

@@ -64,7 +64,7 @@ func start_crosshair():
 	
 	
 func start_qte(current_player ,current_target):
-	target = current_target
+	target = current_target[0]
 	start_crosshair()
 
 func pass_qte():
