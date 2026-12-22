@@ -3,9 +3,6 @@ class_name Player
 
 enum State {OVERWORLD, COMBAT_MOVE, COMBAT_IDLE}
 
-@export var walk_speed: int = 10
-@export var combat_movement_range: int = 25
-
 var turn_start_position: Vector2 = Vector2.ZERO
 var state: State = State.OVERWORLD
 

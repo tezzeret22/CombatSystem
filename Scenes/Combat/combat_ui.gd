@@ -14,7 +14,8 @@ var valid_targets: Array[Combatant] = []
 
 signal action_selected(action: Attack)
 signal targets_selected(targets: Array, cancelled: bool)
-signal cancel_signal()
+signal action_focused(action: Attack)
+signal action_unfocused
 
 const ACTION_BUTTON = preload("res://Scenes/Combat/action_button.tscn")
 const AREA_SELECTER = preload("res://Scenes/Combat/area_selector.tscn")
@@ -22,7 +23,7 @@ const AREA_SELECTER = preload("res://Scenes/Combat/area_selector.tscn")
 func _ready() -> void:
 	print("combat is geting ready")
 	self.visible = false
-	CombatManager.combat_ui = self
+	CombatManager.register_ui(self)
 	set_physics_process(false)
 	
 
@@ -32,6 +33,8 @@ func setup_combat_ui(player_attacks: Array[Attack]):
 	for attack in player_attacks:
 		var button: Button = ACTION_BUTTON.instantiate()
 		button.disabled = false
+		button.focus_entered.connect(action_focused.emit.bind(attack))
+		button.focus_exited.connect(action_unfocused.emit)
 		button.focus_mode = Control.FOCUS_ALL
 		button.pressed.connect(_on_action_button_pressed.bind(attack))
 		button.text = attack.name

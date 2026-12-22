@@ -4,8 +4,6 @@
 [ext_resource type="PackedScene" uid="uid://cgedwwn1ny1yr" path="res://Scenes/Characters/enemy.tscn" id="2_rybjv"]
 [ext_resource type="PackedScene" uid="uid://bfc10ej6q7d05" path="res://Scenes/Combat/combat_ui.tscn" id="3_yoxeg"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_8uv83"]
-
 [node name="TestLevel" type="Node2D" unique_id=1342290781]
 
 [node name="Player" parent="." unique_id=1716567330 instance=ExtResource("1_srh8l")]
@@ -16,7 +14,17 @@ position = Vector2(371, 214)
 [node name="Enemy5" parent="." unique_id=50420304 instance=ExtResource("2_rybjv")]
 position = Vector2(325, 155)
 
-[node name="Area2D" type="Area2D" parent="." unique_id=463798114]
+[node name="Enemy" parent="." unique_id=713551135 instance=ExtResource("2_rybjv")]
+position = Vector2(687, 450)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1387306401]
-shape = SubResource("CircleShape2D_8uv83")
+[node name="Enemy2" parent="." unique_id=1069901756 instance=ExtResource("2_rybjv")]
+position = Vector2(773, 447)
+
+[node name="Enemy3" parent="." unique_id=333474922 instance=ExtResource("2_rybjv")]
+position = Vector2(723, 393)
+
+[node name="Enemy4" parent="." unique_id=561170865 instance=ExtResource("2_rybjv")]
+position = Vector2(-173, 669)
+
+[node name="Enemy6" parent="." unique_id=763523645 instance=ExtResource("2_rybjv")]
+position = Vector2(-301, 502)

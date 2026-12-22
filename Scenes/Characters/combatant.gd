@@ -16,6 +16,8 @@ enum Faction {PLAYER_SIDE, ENEMY_SIDE, NUETRAL}
 @export var attacks: Array[Attack] = []
 @export var melee_attack_range: int = 50
 @export var ranged_attack_range: int = 200
+@export var walk_speed: int = 10
+@export var combat_movement_range: int = 25
 
 @export var faction: Faction = Faction.NUETRAL
 

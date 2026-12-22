@@ -26,6 +26,10 @@ max_hp = 10
 max_strength = 2
 max_fp = 5
 attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a"), ExtResource("4_cqrjx"), ExtResource("5_khnq4")])
+melee_attack_range = null
+ranged_attack_range = null
+walk_speed = 300
+combat_movement_range = 200
 faction = 0
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1754139030]

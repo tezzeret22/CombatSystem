@@ -12,6 +12,7 @@ var combat_ui = null #The UI will register itself on load
 
 #Entinties in combat
 var player: Player = null
+var allies: Array = []
 var enemies: Array = []
 var combatants: Array = []
 
@@ -20,6 +21,7 @@ const ARENA_SCENE: PackedScene = preload("res://Scenes/Combat/Arena/arena.tscn")
 const CIRCLE: PackedScene = preload("res://Scenes/Combat/range_circle.tscn")
 var current_arena: Node2D = null
 var player_movement_circle = null
+var range_circle = null
 
 
 #Functionto run when player collides with an enemy, that sets up all things that combat needs
@@ -104,9 +106,21 @@ func enemy_turn(enemy):
 	if enemy.is_dead:
 		return
 	
-	var action_selected: Attack = enemy.attacks[0]
-	var action_target = [player] 
-	await action_selected.execute(enemy, action_target)
+	var selected_action: Attack = await enemy.select_action()
+	var valid_action: bool = false
+	var valid_targets: Array[Combatant] = []
+		
+	selected_action = await choose_action()
+	for combatant in combatants:
+		if is_valid_target(enemy, combatant, selected_action):
+			valid_targets.append(combatant)
+			valid_action = true
+	if not valid_action:
+		await enemy.move(player, selected_action)
+		return
+		
+	var action_target = await enemy.select_target()
+	await selected_action.execute(enemy, action_target)
 
 #Move the player and the enemy it contacted apart.
 #This will change in the future
@@ -232,10 +246,34 @@ func is_valid_target(user: Combatant, target: Combatant, attack: Attack) -> bool
 		_:
 			push_warning("range_type not found")
 	
-	if distance_to_target > attack_range:
+	var in_range = distance_to_target < attack_range
+	#If the user is an enemy then add combat_movement_range to distance check
+	#Enemies select action and target before moving so this accounts for the extra distance they have
+	if user.is_in_group("enemy"):
+		in_range = distance_to_target < (attack_range + user.combat_movement_range)
+		
+	if not in_range:
 		return false
 	
 	return true
+	
+func show_range_preview(attack: Attack) -> void:
+	range_circle = CIRCLE.instantiate()
+	match attack.range_type:
+		Attack.RangeType.MELEE:
+			range_circle.setup(player.melee_attack_range, true)
+		Attack.RangeType.RANGED:
+			range_circle.setup(player.ranged_attack_range, true)
+	#range_circle.global_position = player.global_position
+	player.add_child(range_circle)
+	
+func hide_range_preview() -> void:
+	range_circle.queue_free()
+	
+func register_ui(ui):
+	combat_ui = ui
+	combat_ui.action_focused.connect(show_range_preview)
+	combat_ui.action_unfocused.connect(hide_range_preview)
 	
 	
 	

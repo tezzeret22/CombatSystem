@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://cgedwwn1ny1yr"]
 
-[ext_resource type="Script" uid="uid://cw1td7ym6rukn" path="res://Scenes/Characters/combatant.gd" id="1_lsx3x"]
-[ext_resource type="Script" uid="uid://cxywhynib1cq0" path="res://Scenes/Attacks/attack.gd" id="2_ixshx"]
-[ext_resource type="Resource" uid="uid://bf7bvdv88qks0" path="res://Scenes/Attacks/strike.tres" id="3_4453e"]
+[ext_resource type="Script" uid="uid://daa47863m5m2n" path="res://Scenes/Characters/enemy.gd" id="1_lsx3x"]
 
 [sub_resource type="Animation" id="Animation_lsx3x"]
 length = 0.001
@@ -152,9 +150,8 @@ scale = Vector2(0.5, 0.5)
 collision_layer = 2
 collision_mask = 5
 script = ExtResource("1_lsx3x")
-max_hp = 2
-attacks = Array[ExtResource("2_ixshx")]([ExtResource("3_4453e")])
-faction = 1
+walk_speed = 300
+combat_movement_range = 300
 
 [node name="Polygon2D" type="Polygon2D" parent="." unique_id=1572073841]
 color = Color(1, 0.2, 1, 1)

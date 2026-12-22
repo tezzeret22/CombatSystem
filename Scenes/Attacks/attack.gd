@@ -31,7 +31,9 @@ func execute(user, targets: Array) -> void:
 		power_multiplier = await qte.qte_outcome
 		qte.queue_free()
 		
-		
-	await user.play_attack_animation(animation_name)
+	if power_multiplier < 1.0:
+			await user.play_attack_animation("fail")
+	else:
+		await user.play_attack_animation(animation_name)
 	for target in targets:
 		await target.take_damage(user.current_strength * power * power_multiplier)

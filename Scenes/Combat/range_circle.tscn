@@ -3,5 +3,6 @@
 [ext_resource type="Script" uid="uid://deqajlxflg6m0" path="res://Scenes/Combat/range_circle.gd" id="1_qirnk"]
 
 [node name="RangeCircle" type="Node2D" unique_id=511503431]
+show_behind_parent = true
 script = ExtResource("1_qirnk")
 line_width = 2.0
