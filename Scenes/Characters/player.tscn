@@ -20,8 +20,6 @@ size = Vector2(627, 429)
 collision_mask = 6
 motion_mode = 1
 script = ExtResource("1_3etf2")
-walk_speed = 300
-combat_movement_range = 200
 max_hp = 10
 max_strength = 2
 max_fp = 5
@@ -29,7 +27,7 @@ attacks = Array[ExtResource("2_al8ar")]([ExtResource("3_gy20a"), ExtResource("4_
 melee_attack_range = null
 ranged_attack_range = null
 walk_speed = 300
-combat_movement_range = 200
+combat_movement_range = 500
 faction = 0
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1754139030]

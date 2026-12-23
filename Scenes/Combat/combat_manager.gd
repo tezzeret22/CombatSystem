@@ -106,21 +106,30 @@ func enemy_turn(enemy):
 	if enemy.is_dead:
 		return
 	
+	print("Enemies Turn")
+	
 	var selected_action: Attack = await enemy.select_action()
+	print("action selected: ", selected_action.name)
 	var valid_action: bool = false
 	var valid_targets: Array[Combatant] = []
-		
-	selected_action = await choose_action()
+	
 	for combatant in combatants:
 		if is_valid_target(enemy, combatant, selected_action):
+			print("Target is valid")
 			valid_targets.append(combatant)
 			valid_action = true
 	if not valid_action:
-		await enemy.move(player, selected_action)
+		enemy.set_combat_move_state(player, selected_action)
+		await enemy.stop_moving
+		enemy.set_combat_idle_state()
 		return
-		
-	var action_target = await enemy.select_target()
-	await selected_action.execute(enemy, action_target)
+	
+	var action_target = await enemy.select_target(valid_targets)
+	print("Target Selected: ", action_target)
+	enemy.set_combat_move_state(action_target, selected_action)
+	await enemy.stop_moving
+	enemy.set_combat_idle_state()
+	await selected_action.execute(enemy, [action_target])
 
 #Move the player and the enemy it contacted apart.
 #This will change in the future
